@@ -123,8 +123,8 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 3 | Frontend setup (React, Vite, Tailwind) | ✅ Done (2026-11-29) |
 | 4 | Dataset upload & validation | ✅ Done (2026-11-29) |
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ✅ Done (2026-11-29) |
-| 6 | Stellar parameter extraction & catalogue table | ☐ |
-| 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ☐ |
+| 6 | Stellar parameter extraction & catalogue table | ✅ Done (2026-11-29) |
+| 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ⏳ Waiting for paper approval |
 | 8 | LLM connection & grounded Q&A with citations | ☐ |
 | 9 | Data visualization (light curves, spectra, filters) | ☐ |
 | 10 | PDF & CSV report generation | ☐ |
