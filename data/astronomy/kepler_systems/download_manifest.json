@@ -1,0 +1,80 @@
+{
+  "downloaded_at": "2026-11-29T13:32:41+00:00",
+  "files": [
+    {
+      "file": "data/astronomy/kepler_systems/kepler_systems_planets_pscomppars.csv",
+      "source": "NASA Exoplanet Archive: Planetary Systems Composite Parameters",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+%2A+from+pscomppars+where+hostname+in+%28%27Kepler-186%27%2C+%27Kepler-452%27%2C+%27Kepler-22%27%2C+%27Kepler-62%27%2C+%27Kepler-442%27%2C+%27KOI-351%27%2C+%27Kepler-10%27%2C+%27Kepler-1649%27%29&format=csv",
+      "bytes": 333350
+    },
+    {
+      "file": "data/astronomy/kepler_systems/kepler_systems_koi_cumulative.csv",
+      "source": "NASA Exoplanet Archive: KOI Cumulative table",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+%2A+from+cumulative+where+kepid+in+%284138008%2C+6444896%2C+8120608%2C+8311864%2C+9002278%2C+10593626%2C+11442793%2C+11904151%29&format=csv",
+      "bytes": 32578
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-90/kplr011442793-2009166043257_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0114/011442793/kplr011442793-2009166043257_llc.fits",
+      "bytes": 192960,
+      "kic": 11442793,
+      "transit_planet": "Kepler-90 h",
+      "transit_mid_bkjd": 140.4989
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-1649/kplr006444896-2010265121752_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0064/006444896/kplr006444896-2010265121752_llc.fits",
+      "bytes": 469440,
+      "kic": 6444896,
+      "transit_planet": "Kepler-1649 c",
+      "transit_mid_bkjd": 558.4441
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-10/kplr011904151-2009166043257_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0119/011904151/kplr011904151-2009166043257_llc.fits",
+      "bytes": 192960,
+      "kic": 11904151,
+      "transit_planet": "Kepler-10 c",
+      "transit_mid_bkjd": 138.6787
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-22/kplr010593626-2009166043257_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0105/010593626/kplr010593626-2009166043257_llc.fits",
+      "bytes": 192960,
+      "kic": 10593626,
+      "transit_planet": "Kepler-22 b",
+      "transit_mid_bkjd": 133.6972
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-62/kplr009002278-2010265121752_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0090/009002278/kplr009002278-2010265121752_llc.fits",
+      "bytes": 469440,
+      "kic": 9002278,
+      "transit_planet": "Kepler-62 f",
+      "transit_mid_bkjd": 589.7197
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-442/kplr004138008-2009350155506_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0041/004138008/kplr004138008-2009350155506_llc.fits",
+      "bytes": 466560,
+      "kic": 4138008,
+      "transit_planet": "Kepler-442 b",
+      "transit_mid_bkjd": 342.7414
+    },
+    {
+      "file": "data/astronomy/kepler_systems/lightcurves/Kepler-452/kplr008311864-2009350155506_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0083/008311864/kplr008311864-2009350155506_llc.fits",
+      "bytes": 466560,
+      "kic": 8311864,
+      "transit_planet": "Kepler-452 b",
+      "transit_mid_bkjd": 314.97
+    }
+  ]
+}
