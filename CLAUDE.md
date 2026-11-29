@@ -110,7 +110,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Project initialization & folder structure | ✅ Done (2026-11-29) |
-| 2 | Backend setup (FastAPI) | ☐ |
+| 2 | Backend setup (FastAPI) | ✅ Done (2026-11-29) |
 | 3 | Frontend setup (React, Vite, Tailwind) | ☐ |
 | 4 | Dataset upload & validation | ☐ |
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ☐ |
@@ -133,6 +133,19 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   `data/knowledge_base`. Ran `git init -b main` (no commits yet).
   Test: a fake `.env` and a fake upload were correctly ignored by Git; tree verified.
 - **2026-11-29**: First commit `07b08ac` pushed to GitHub (`origin/main`).
+- **2026-11-29**: **Phase 2 done.** Created `backend/.venv` (Python 3.11.9), pinned
+  `backend/requirements.txt` (fastapi 0.165.0, uvicorn 0.55.0, pydantic 2.14.4,
+  pydantic-settings 2.16.3, python-multipart 0.0.34, pytest 9.2.0, httpx 0.29.0).
+  Files: `app/config.py` (settings from root `.env`, `PROJECT_ROOT`, `resolve()`),
+  `app/main.py` (FastAPI app, CORS for frontend origin, safe 500 handler, creates data
+  folders, routes under `/api`), `app/routes/health.py` (`GET /api/health`),
+  `tests/test_health.py` (5 tests), `pytest.ini`.
+  Tests: 5/5 pass. Live server check: `/api/health` and `/docs` return 200.
+  Known: Starlette warns that `httpx` in TestClient is deprecated in favour of `httpx2`.
+  Installing `httpx2` was blocked by the permission system; its legitimacy is unverified.
+  Harmless for now; check it before upgrading.
+  Note: PowerShell 5.1 `Invoke-RestMethod` shows the en dash in the app name as `â`;
+  that's a display issue in PowerShell, not a bug in the API.
 
 ## 9. Decisions
 
@@ -145,7 +158,12 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 2: Backend setup.** Create a Python virtual environment in `backend/.venv`,
-write `requirements.txt` (FastAPI, Uvicorn, python-dotenv/pydantic-settings, pytest, httpx),
-create `app/main.py` + `app/config.py` with a `/api/health` endpoint, add a pytest test,
-and run it. Give the user terminal commands one at a time.
+**Phase 3: Frontend setup.** Scaffold React + Vite in `frontend/` (remove the `.gitkeep`
+there first: Vite wants an empty folder), add Tailwind CSS, set up a Vite dev proxy
+from `/api` to `http://127.0.0.1:8000`, build a basic layout with a navigation for the
+7 stages, and show the backend health status on the home page. Test it with
+`npm run build` and a live check.
+
+How to run things (Claude can run them directly; the user allowed autonomous work):
+- Tests: `cd backend; .venv\Scripts\python.exe -m pytest`
+- Server: `cd backend; .venv\Scripts\python.exe -m uvicorn app.main:app --reload`

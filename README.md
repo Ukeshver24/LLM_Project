@@ -6,7 +6,7 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 1 (project structure). The app does not run yet.
+> 🚧 **Status:** Phase 2 done: the backend API runs with a health check. Frontend comes next.
 > See [CLAUDE.md](CLAUDE.md) for detailed progress.
 
 ## Features (planned)
@@ -53,8 +53,30 @@ docs/               Documentation
    ```powershell
    Copy-Item .env.example .env
    ```
-2. Backend setup: *added in Phase 2.*
+2. **Backend setup** (run from the project root, one time):
+   ```powershell
+   python -m venv backend\.venv
+   backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+   ```
 3. Frontend setup: *added in Phase 3.*
+
+## Running the backend
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+- API health check: http://127.0.0.1:8000/api/health
+- Interactive API docs: http://127.0.0.1:8000/docs
+- Stop the server with `Ctrl + C`.
+
+## Running tests
+
+```powershell
+cd backend
+.venv\Scripts\python.exe -m pytest
+```
 
 ## Security
 
