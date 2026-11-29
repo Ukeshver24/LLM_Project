@@ -159,8 +159,10 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 - [x] Git: repository initialized on branch `main`.
 - [x] GitHub remote: `origin` = https://github.com/Ukeshver24/LLM_Project (public).
   User allows Claude to commit and push to it without asking. Never commit `.env` or secrets.
-- [ ] LLM provider (decide by Phase 8). The report names **OpenAI API / Google Gemini API**,
-  so prefer one of those (Gemini has a free tier). Keep it configurable.
+- [x] LLM provider: **Google Gemini** (chosen 2026-11-29, free tier; matches the report).
+  Key goes in root `.env` as `LLM_API_KEY` (user pastes it; never in chat or code).
+  Model name to be picked in Phase 8 from Google's current model list. Keep the code
+  provider-agnostic so OpenAI could be added later.
 - [x] Report received 2026-11-29 → `docs/REPORT_REQUIREMENTS.md`. Adds Astroquery (data
   download) and Matplotlib (static plots for PDF/export) to the stack.
 
