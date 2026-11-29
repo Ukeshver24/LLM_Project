@@ -81,6 +81,14 @@ export const getSpectrum = (ref, smooth, options) =>
     ...options,
   })
 
+export const listReports = (options) => apiRequest('GET', '/reports', options)
+export const getReport = (id, options) => apiRequest('GET', `/reports/${id}`, options)
+export const deleteReport = (id) => apiRequest('DELETE', `/reports/${id}`)
+// Generating runs the light-curve analysis and the AI summary, so allow time.
+export const createReport = (target, planet, includeAi) =>
+  apiRequest('POST', '/reports', { body: { target, planet: planet || null, include_ai: includeAi }, timeoutMs: 180000 })
+export const reportFileUrl = (id, name) => `/api/reports/${id}/files/${name}`
+
 export const getAssistantStatus = (options) => apiRequest('GET', '/assistant/status', options)
 export const askAssistant = (question, history) =>
   apiRequest('POST', '/assistant/ask', { body: { question, history }, timeoutMs: 120000 })

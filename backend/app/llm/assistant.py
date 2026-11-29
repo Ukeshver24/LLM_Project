@@ -20,7 +20,8 @@ from app.services import catalogue as catalogue_service
 
 MAX_HISTORY_TURNS = 3
 _CITATION = re.compile(r"\[(\d+|Data)\]", re.IGNORECASE)
-_CITATION_GROUP = re.compile(r"\[(\d+(?:\s*,\s*\d+)+)\]")  # [1, 2] -> [1][2]
+# [1, 2] or [Data, 1] -> [1][2] / [Data][1]
+_CITATION_GROUP = re.compile(r"\[((?:\d+|Data)(?:\s*[,;]\s*(?:\d+|Data))+)\]", re.IGNORECASE)
 _NOT_FOUND_PHRASES = ("not in the available sources", "not in the sources", "do not contain",
                       "does not contain", "not covered", "no information")
 
@@ -115,7 +116,7 @@ def build_prompt(question: str, catalogue_text: str, passages_text: str) -> str:
 
 def check_citations(text: str, n_passages: int, has_data: bool) -> tuple[str, list[str], list[str]]:
     """Remove citations that point to nothing; return (text, cited, problems)."""
-    text = _CITATION_GROUP.sub(lambda m: "".join(f"[{n.strip()}]" for n in m.group(1).split(",")), text)
+    text = _CITATION_GROUP.sub(lambda m: "".join(f"[{n.strip()}]" for n in re.split(r"[,;]", m.group(1))), text)
     cited, problems = [], []
 
     def keep(match: re.Match) -> str:
@@ -137,7 +138,14 @@ def check_citations(text: str, n_passages: int, has_data: bool) -> tuple[str, li
 
 
 def answer_question(question: str, history: list[Turn] | None = None,
-                    llm: LLMClient | None = None, embedder: Embedder | None = None) -> Answer:
+                    llm: LLMClient | None = None, embedder: Embedder | None = None,
+                    extra_data: str | None = None, retrieval_query: str | None = None) -> Answer:
+    """Answer a question from catalogue data + retrieved literature.
+
+    extra_data: additional measured values (e.g. this app's transit measurement) that
+    are added to the catalogue data block and can be cited as [Data].
+    retrieval_query: search text for the literature (defaults to the question).
+    """
     question = question.strip()
     history = (history or [])[-MAX_HISTORY_TURNS:]
     result = Answer(question=question, answer="")
@@ -156,6 +164,8 @@ def answer_question(question: str, history: list[Turn] | None = None,
     # 2. Catalogue lookup.
     target_planets = [p for p in planets if p["host"] in result.targets]
     catalogue_text = catalogue_block(targets, target_planets)
+    if extra_data:
+        catalogue_text = f"{catalogue_text}\n{extra_data}".strip()
     result.catalogue = [s.to_dict() for s in targets]
     result.planets = target_planets
     if targets:
@@ -169,9 +179,10 @@ def answer_question(question: str, history: list[Turn] | None = None,
         trace.append(TraceStep("Look up catalogue data", "Not needed for this question."))
 
     # 3. Literature retrieval.
-    retrieval_query = context_text if history and not targets else question
-    if history and targets and not find_targets(question, stars):
-        retrieval_query = f"{' '.join(result.targets)} {question}"
+    if retrieval_query is None:
+        retrieval_query = context_text if history and not targets else question
+        if history and targets and not find_targets(question, stars):
+            retrieval_query = f"{' '.join(result.targets)} {question}"
     try:
         hits = rag.search(retrieval_query, None, embedder)
     except rag.KnowledgeError as err:

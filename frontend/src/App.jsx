@@ -10,6 +10,7 @@ import IngestionPage from './pages/IngestionPage'
 import KnowledgePage from './pages/KnowledgePage'
 import NotFoundPage from './pages/NotFoundPage'
 import ParsingPage from './pages/ParsingPage'
+import ReportPage from './pages/ReportPage'
 import StepPlaceholderPage from './pages/StepPlaceholderPage'
 
 // The chart library is large, so the visualization page is loaded only when opened.
@@ -23,6 +24,7 @@ const STEP_PAGES = {
   '/knowledge': KnowledgePage,
   '/reasoning': AssistantPage,
   '/visualize': VisualizePage,
+  '/report': ReportPage,
 }
 
 export default function App() {

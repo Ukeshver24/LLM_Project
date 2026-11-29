@@ -27,10 +27,11 @@ def client() -> TestClient:
 def temp_upload_dir(tmp_path):
     """Send all uploads in tests to a temporary folder (never the real data/uploads)."""
     settings = get_settings()
-    old = (settings.upload_dir, settings.max_upload_mb)
+    old = (settings.upload_dir, settings.max_upload_mb, settings.reports_dir)
     settings.upload_dir = tmp_path
+    settings.reports_dir = tmp_path.parent / f"{tmp_path.name}_reports"  # reports also go to a temp folder
     yield tmp_path
-    settings.upload_dir, settings.max_upload_mb = old
+    settings.upload_dir, settings.max_upload_mb, settings.reports_dir = old
 
 
 @pytest.fixture

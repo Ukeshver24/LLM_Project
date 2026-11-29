@@ -93,13 +93,22 @@ def test_unknown_or_unsafe_spectrum_ref(client):
 
 def test_uploaded_light_curve_and_spectrum_join_their_star(client, upload):
     lc = KEPLER186_DIR / "lightcurves" / "kplr008120608-2009350155506_llc.fits"
-    upload(lc.name, path=lc)
+    upload("my_kepler186_q3.fits", path=lc)  # same data, user's own file name
     sp = DEMO_DIR / "spectra" / "Kepler-452_lamost_dr6_247708059.fits"
-    upload(sp.name, path=sp)
+    upload("my_spectrum.fits", path=sp)
     t = {x["name"]: x for x in client.get("/api/visualize/targets").json()["targets"]}
     assert len(t["Kepler-186"]["light_curves"]) == 18
     assert t["Kepler-186"]["light_curves"][-1]["label"].startswith("Uploaded:")
     assert [s["label"] for s in t["Kepler-452"]["spectra"]][-1].startswith("Uploaded:")
+    # the duplicated quarter is not counted twice in the analysis
+    data = client.get("/api/visualize/lightcurve", params={"target": "Kepler-186"}).json()
+    assert data["points"] == 59401
+
+
+def test_demo_file_uploaded_again_is_not_listed_twice(client):
+    client.post("/api/demo/load")  # uploads Kepler-186 Q3, which is also a demo light curve
+    t = {x["name"]: x for x in client.get("/api/visualize/targets").json()["targets"]}
+    assert len(t["Kepler-186"]["light_curves"]) == 17
 
 
 def test_uploaded_csv_spectrum(client, upload):

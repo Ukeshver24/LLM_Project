@@ -44,7 +44,10 @@ def load_light_curves(paths: list[Path]) -> pd.DataFrame:
             "flux_err": (df[err_col].astype(float) / median) if err_col in df else np.nan,
             "segment": ds.metadata.get("Quarter", ds.metadata.get("Sector", path.name)),
         }))
-    data = pd.concat(frames, ignore_index=True).sort_values("time").reset_index(drop=True)
+    data = pd.concat(frames, ignore_index=True).sort_values("time")
+    # The same quarter may be present twice (e.g. a demo file that was also uploaded):
+    # keep each measurement time once so no data point is counted double.
+    data = data.drop_duplicates(subset="time").reset_index(drop=True)
     return data[np.isfinite(data.time) & np.isfinite(data.flux)]
 
 

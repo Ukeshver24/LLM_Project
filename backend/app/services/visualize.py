@@ -115,6 +115,9 @@ def targets() -> dict[str, Target]:
         if kind is None:
             continue
         t = result.setdefault(name, Target(name=name, kic=kic, ephemerides=_ephemerides(kic) if kic else []))
+        existing = t.light_curves if kind == "light_curve" else t.spectra
+        if any(Path(x["path"]).name == record.original_name for x in existing):
+            continue  # the same file is already in the demo data (e.g. after "Load demo data")
         entry = {"ref": f"upload:{record.id}", "label": f"Uploaded: {record.original_name}",
                  "path": upload_service.upload_path(record)}
         (t.light_curves if kind == "light_curve" else t.spectra).append(entry)

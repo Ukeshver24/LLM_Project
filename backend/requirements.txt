@@ -21,6 +21,10 @@ sentence-transformers==6.3.0     # local embeddings (installs PyTorch, transform
 torch==2.15.0
 chromadb==1.5.9                  # vector database
 
+# ---- Reports (Phase 10) ----
+matplotlib==3.11.2               # report figures (also provides the DejaVu Sans font for the PDF)
+reportlab==5.1.2                 # PDF generation
+
 # ---- Testing ----
 pytest==9.2.0
 httpx==0.29.0              # used by FastAPI's TestClient and scripts/download_demo_data.py

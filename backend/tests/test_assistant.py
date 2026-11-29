@@ -120,6 +120,9 @@ def test_grouped_citations_are_split():
     text, cited, _ = check_citations("Both agree [1, 2].", 2, False)
     assert text == "Both agree [1][2]."
     assert cited == ["1", "2"]
+    text, cited, _ = check_citations("A G2 star [Data, 1].", 1, True)
+    assert text == "A G2 star [Data][1]."
+    assert cited == ["Data", "1"]
 
 
 def test_uncited_answer_gets_a_warning(fake_search):

@@ -144,6 +144,11 @@ Embeddings are computed locally, so no API key is needed for this step.
 | GET | `/api/visualize/targets` | Stars with available light curves, spectra and planet orbits |
 | GET | `/api/visualize/lightcurve` | `?target&planet&bin_minutes` → full / folded light curve + measured transit depth |
 | GET | `/api/visualize/spectrum` | `?ref&smooth` → normalised spectrum, absorption-line depths, radial velocity |
+| GET | `/api/reports` | List saved reports |
+| POST | `/api/reports` | `{target, planet, include_ai}` → generate report (JSON + PDF + CSV + figures) |
+| GET | `/api/reports/{id}` | A saved report (JSON) |
+| GET | `/api/reports/{id}/files/{name}` | `report.pdf`, `report.csv`, `light_curve.png`, `spectrum.png` |
+| DELETE | `/api/reports/{id}` | Delete a report |
 
 ### How the catalogue is built
 - Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).

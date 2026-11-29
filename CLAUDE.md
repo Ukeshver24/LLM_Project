@@ -127,7 +127,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ✅ Done (2026-11-29) |
 | 8 | LLM connection & grounded Q&A with citations | ✅ Done (2026-11-29) |
 | 9 | Data visualization (light curves, spectra, filters) | ✅ Done (2026-11-29) |
-| 10 | PDF & CSV report generation | ☐ |
+| 10 | PDF & CSV report generation | ✅ Done (2026-11-29) |
 | 11 | Integration, testing & final demo | ☐ |
 
 Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · ✅ tested & done
@@ -321,6 +321,27 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   spectrum (smoothing, line table, header facts, RV, clear "no public spectrum" message).
   Visual check: headless Edge screenshots (`msedge --headless=new --user-data-dir=<tmp> --screenshot`).
   Tests: `tests/test_visualize.py` (9) → **73/73**.
+- **2026-11-29**: **Phase 10 done** (user: "do both" 10 and 11). No invented "AI confidence score":
+  replaced by documented metrics. `app/reports/builder.py` `build_report(target, planet, include_ai)`:
+  metrics (objects analysed, target, transit SNR, data quality High ≥10 / Moderate ≥7.1 (Kepler
+  threshold) / Low, measured depth, agreement σ, spectrum (LAMOST class + SNR(r)), AI citation coverage
+  (statements with a citation / total), catalogue status), each with a `method` sentence; AI narrative via
+  `answer_question(..., extra_data=<this analysis's transit measurement>, retrieval_query=...)` (LLM failure
+  → warning, report still built); star, planets, catalogue, light-curve/spectrum summaries, cited
+  references only, data-source acknowledgements. `app/reports/figures.py` (Matplotlib Agg, light palette
+  #257de0/#f47230, staggered + boxed line labels), `app/reports/pdf.py` (ReportLab, DejaVu Sans from
+  matplotlib for ±/Å/σ/⊕, KeepTogether heading+figure, footer disclaimer + page numbers),
+  `app/services/reports.py` (data/reports/<id>/ report.json|pdf|csv + PNGs; list/get/delete; files
+  whitelisted). Routes: `GET/POST /api/reports`, `GET/DELETE /api/reports/{id}`,
+  `GET /api/reports/{id}/files/{report.pdf|report.csv|light_curve.png|spectrum.png}`.
+  Fixes found by reading real output: `[Data, 1]` citations now split; demo "Load demo data" uploaded
+  Kepler-186 Q3 twice (demo + upload) → uploads with a demo file's name are not listed again and
+  light curves drop duplicate timestamps. Real reports: Kepler-186 f 483 ± 48 ppm, SNR 10.0 High,
+  0.3σ, citations 7/7; Kepler-452 b 97 ± 40 ppm, SNR 2.4 Low (single shallow transit) + LAMOST spectrum.
+  Frontend `/report` = `ReportPage` (star/planet/AI toggle, generate, saved reports list) +
+  `components/report/ReportView` (metric tiles with methods, narrative with citation chips, figures,
+  tables, references, PDF/CSV downloads). Pinned matplotlib 3.11.2, reportlab 5.1.2.
+  conftest also redirects `reports_dir` to a temp folder. Tests: `tests/test_reports.py` (8) → **82/82**.
 
 ## 9. Decisions
 
@@ -344,13 +365,10 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 10: PDF & CSV report** (ask the user before starting). "Generate Report" page: pick a
-target star → report with summary metrics (objects analysed, target, measured transit depth/SNR,
-data-quality indicators with DOCUMENTED formulas, no made-up "AI confidence" number unless its
-method is defined and explained), AI narrative from the Phase 8 assistant (cited, preliminary
-wording), Matplotlib figures (folded light curve, spectrum if available), catalogue table, references
-(knowledge-base citations + data acknowledgements). Export PDF (reportlab or matplotlib-only; pick the
-lighter, pin version) and CSV; save in `data/reports/`.
+**Phase 11: Integration, testing & final demo** (in progress): full test run, dependency check,
+end-to-end run on real servers, screenshots of every page, README (setup from scratch + demo),
+`docs/DEMO_GUIDE.md` (viva walkthrough), `docs/REPORT_UPDATE_NOTES.md` (what to correct in the
+user's written report).
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`
