@@ -52,6 +52,10 @@ export const listUploads = (options) => apiRequest('GET', '/uploads', options)
 export const deleteUpload = (id) => apiRequest('DELETE', `/uploads/${id}`)
 export const getParsed = (id, options) =>
   apiRequest('GET', `/uploads/${id}/parsed`, { timeoutMs: 60000, ...options })
+export const getCatalogue = (options) =>
+  apiRequest('GET', '/catalogue', { timeoutMs: 120000, ...options })
+export const loadDemoData = () => apiRequest('POST', '/demo/load', { timeoutMs: 60000 })
+export const CATALOGUE_CSV_URL = '/api/catalogue.csv'
 
 // Upload one file. Uses XMLHttpRequest because fetch() cannot report upload progress.
 export function uploadFile(file, onProgress) {

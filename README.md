@@ -6,8 +6,11 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 5 done: upload and validate files (Step 1), read and clean FITS light
-> curves and catalogue tables (Step 2). Stellar parameter extraction comes next.
+> 🚧 **Status:** Phase 6 done: upload and validate files (Step 1), read and clean FITS light
+> curves and catalogue tables (Step 2), extract a validated star catalogue with CSV export
+> (Step 3). Knowledge retrieval (RAG) comes next.
+>
+> Quick demo: open **Data Ingestion** → **Load demo data**, then **Parameter Extraction**.
 
 ## Demo data
 
@@ -102,6 +105,17 @@ Open http://localhost:5173. The home page shows whether the backend is reachable
 | POST | `/api/uploads` | Upload one file (form field `file`) |
 | DELETE | `/api/uploads/{id}` | Delete an uploaded file |
 | GET | `/api/uploads/{id}/parsed` | Read + clean a file: metadata, header, columns, preview, cleaning steps |
+| GET | `/api/uploads/{id}/stars` | Stellar parameters extracted from one file |
+| GET | `/api/catalogue` | Star catalogue merged from all uploaded files |
+| GET | `/api/catalogue.csv` | The same catalogue as a CSV download |
+| POST | `/api/demo/load` | Add the bundled real NASA Kepler demo files to the uploads |
+
+### How the catalogue is built
+- Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).
+- Planet tables are grouped so each **star** appears once; files describing the same star (same name or
+  within 3″ on the sky) are merged, and disagreements between sources are listed in the notes.
+- Status: **Extracted** = all values present and valid · **Partial** = some values are not in the data
+  (never estimated) · **Check** = a value is out of range or inconsistent.
 
 Uploads are checked for type (`.fits .fit .fts .csv .tsv .txt`), size (`MAX_UPLOAD_MB`, default 50)
 and content (FITS signature / readable text), then saved in `data/uploads/`.

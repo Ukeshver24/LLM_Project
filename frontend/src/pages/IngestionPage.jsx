@@ -2,6 +2,7 @@ import { X } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
 import { deleteUpload, listUploads, uploadFile } from '../api/client'
+import DemoDataButton from '../components/DemoDataButton'
 import PageHeader from '../components/PageHeader'
 import Panel from '../components/Panel'
 import ActivityLog from '../components/upload/ActivityLog'
@@ -84,6 +85,14 @@ export default function IngestionPage({ step }) {
     }
   }
 
+  const handleDemo = async (result) => {
+    addLog(
+      ...result.added.map((name) => entry('SUCCESS', `Added demo file '${name}'.`)),
+      ...result.skipped.map((name) => entry('INFO', `'${name}' is already uploaded.`)),
+    )
+    await refresh()
+  }
+
   const uploading = progress !== null
 
   return (
@@ -95,12 +104,18 @@ export default function IngestionPage({ step }) {
           {loadError && <p className="mb-4 text-sm text-rose-400">{loadError}</p>}
 
           {!selected ? (
-            <FilePicker
-              accept={limits.extensions.join(',')}
-              hint={`FITS, CSV, TSV or TXT · up to ${limits.maxMb} MB`}
-              disabled={uploading}
-              onSelect={handleSelect}
-            />
+            <>
+              <FilePicker
+                accept={limits.extensions.join(',')}
+                hint={`FITS, CSV, TSV or TXT · up to ${limits.maxMb} MB`}
+                disabled={uploading}
+                onSelect={handleSelect}
+              />
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-slate-500">
+                <span>No data of your own?</span>
+                <DemoDataButton onDone={handleDemo} onError={(msg) => addLog(entry('ERROR', msg))} />
+              </div>
+            </>
           ) : (
             <div className="space-y-4">
               <div className="flex items-center gap-3 rounded-lg bg-space-800 px-4 py-3">

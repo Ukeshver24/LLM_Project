@@ -217,6 +217,27 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   header in `<details>`. New: `FileSelect`, `Stat`, `useUploads`, `formatValue`.
   E2E: Kepler-186 Q13 LC 4421→3933 rows (78 no time, 100 no flux, 310 flagged); systems planets
   CSV 26 rows, 173 empty columns removed (530 left).
+- **2026-11-29**: **Phase 6 done.** `app/astronomy/extraction.py`: column aliases (ID, RA/Dec deg,
+  rastr/decstr sexagesimal, magnitude by band preference V > Kepler > Gaia G > TESS > generic,
+  spectral type, Teff); planet/KOI tables grouped per host (KOI by `kepid`, named from
+  `kepler_name` host; KOI alias from `kepoi_name` K00571.01 → KOI-571); FITS light curve → one
+  star from header. Common names preferred over catalogue numbers (KOI-351 → Kepler-90). Within a
+  file, the most common value wins + note. `validate()` (idempotent): RA 0–360, Dec ±90, Teff
+  2000–60000, mag −2…30, spectral format, loose class-vs-Teff ranges → status
+  Extracted / Partial (missing values, listed in "Not in the data") / Check (problems).
+  `merge_catalogues()`: same name/alias or ≤3″ apart → one star; sources sorted by completeness then
+  V-band, first wins; disagreements noted as "X differs between sources: … Showing …"; other bands
+  kept in `other_magnitudes`; planets deduped across host aliases. Services: `services/catalogue.py`
+  (`full_catalogue`, CSV export), `services/demo.py` (`DEMO_FILES`: systems planets CSV, systems KOI
+  CSV, Kepler-186 **Q3** LC which contains a Kepler-186 f transit at BKJD 306.77).
+  Endpoints: `GET /api/uploads/{id}/stars`, `GET /api/catalogue`, `GET /api/catalogue.csv`,
+  `POST /api/demo/load` (skips files already uploaded by name).
+  Frontend `/parameters` = `CataloguePage` ("Star catalogue"): search, status filter, sortable
+  columns (missing last), expandable row (aliases, planets, other mags, sources, notes), Download
+  CSV, empty state with `DemoDataButton`; demo button also on Ingestion page. `StatusBadge`.
+  Tests: `tests/test_extraction.py` (8), total 34/34. E2E via proxy: demo load → 8 stars
+  (Extracted: Kepler-186, -22, -452, -62; Partial: -10, -1649, -442, -90 [no spectral type in
+  archive]); CSV 9 lines; uploads cleaned.
 
 ## 9. Decisions
 
@@ -240,11 +261,14 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 6: Stellar parameter extraction & catalogue.** Map columns by aliases to Object ID,
-RA, Dec (deg + sexagesimal J2000), apparent magnitude (+ band), spectral type, Teff; one row
-per star (group planet tables by host; KOI by kepid; FITS light curve → one star from header).
-Validate ranges; status Extracted / Partial / Check with notes. Never invent missing values.
-Then **stop and ask the user about Phase 7 papers.**
+**Phase 7: RAG pipeline. Waiting for the user to approve the knowledge-base papers.**
+Proposed: open-access (arXiv) versions of the astronomy references in the user's report
+(Quintana 2014, Borucki 2010, Pence 2010 FITS standard, Kopparapu 2013), discovery papers for the
+other demo systems, and NASA Kepler data documentation. Suggest leaving the ML papers (Vaswani,
+Brown, Lewis) out of the *astronomy* knowledge base (they stay in the report's references).
+Verify every paper's identity before adding; record in `data/knowledge_base/SOURCES.md`.
+Then: text extraction (PDF), chunking, local Sentence Transformers embeddings, ChromaDB,
+similarity search with match %, citations; Step 4 page.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`
