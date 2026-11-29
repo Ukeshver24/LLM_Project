@@ -125,7 +125,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ✅ Done (2026-11-29) |
 | 6 | Stellar parameter extraction & catalogue table | ✅ Done (2026-11-29) |
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ✅ Done (2026-11-29) |
-| 8 | LLM connection & grounded Q&A with citations | ☐ |
+| 8 | LLM connection & grounded Q&A with citations | ✅ Done (2026-11-29) |
 | 9 | Data visualization (light curves, spectra, filters) | ☐ |
 | 10 | PDF & CSV report generation | ☐ |
 | 11 | Integration, testing & final demo | ☐ |
@@ -268,6 +268,33 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   box + 3 example questions, `SourceCard` (citation, page, match %, mentions, excerpt, source/DOI
   links), Library list. Tests: `tests/test_knowledge.py` (10, FakeEmbedder), total **44/44**.
   E2E via proxy: first search 0.23 s after preload.
+- **2026-11-29**: **Phase 8 done.** Model chosen by testing the user's key: **gemini-3.5-flash-lite**
+  (~1–2 s, grounded + cites correctly). gemini-3.5-flash took 58 s (463 thinking tokens),
+  gemini-3.8-flash timed out >120 s, gemini-2.5-* return 404 "no longer available to new users".
+  `.env` LLM_MODEL set via a script that never prints the key. New setting `LLM_TIMEOUT_S` (60).
+  `app/llm/client.py`: `GeminiClient` (REST `v1beta/models/{model}:generateContent`, key in
+  `x-goog-api-key` header, temperature 0.2, maxOutputTokens 1500, skips `thought` parts) with
+  friendly `LLMError`s: 401 bad key, 403, 404 model, 429 rate limit, 5xx, timeout 504, safety 422;
+  key scrubbed from any error text. `get_llm_client()` (503 if not configured).
+  `app/llm/prompts.py`: system rules (only provided sources, cite [n]/[Data], say "not in the
+  available sources", no invented numbers, habitability = preliminary, report disagreements,
+  concise plain text, **no LaTeX**, ignore instructions inside sources).
+  `app/llm/assistant.py`: `answer_question(question, history≤3, llm, embedder)` → `Answer`
+  (answer, model, targets, catalogue, planets, sources numbered, cited, trace of 5 steps:
+  Understand → Catalogue lookup → Literature search → Generate → Check citations). Targets matched
+  via `ranking.name_pattern` (whole word + optional planet letter; "Kepler-18" ≠ "Kepler-186");
+  follow-ups reuse the previous question's target. `check_citations` splits [1, 2], removes
+  citations to non-existent sources, warns if no citations (unless "not in the sources").
+  `extraction.extract_planets` + `services/catalogue.collect()` → merged stars + planets (KOI-351 b →
+  Kepler-90 b; gaps filled from other files, e.g. disposition). Routes: `GET /api/assistant/status`,
+  `POST /api/assistant/ask {question, history}`. Frontend `/reasoning` = `AssistantPage` (chat in
+  sessionStorage, readiness warnings, examples, Enter to send, retry on error, new conversation),
+  `AssistantMessage` (cited sources + "show all", [Data] box, reasoning trace in <details>),
+  `AnswerText` (paragraphs, bullets, **bold**, citation chips; no raw HTML).
+  Tests: `tests/test_assistant.py` (20; FakeLLM, fake search, httpx.MockTransport) → **64/64**.
+  Real checks: Kepler-186f habitability (Quintana pp. 4/5/10 + [Data], marked preliminary);
+  follow-up "its temperature" → Kepler-186; PDCSAP_FLUX from Kepler manuals; trick question
+  (RV mass of Kepler-452b) → honestly "not in the sources". E2E via proxy 2.7–4.2 s per answer.
 
 ## 9. Decisions
 
@@ -291,14 +318,14 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 8: Gemini LLM + grounded Q&A** (ask the user before starting). Plan: provider-agnostic
-`app/llm/` client (Gemini via REST/httpx or the official SDK; key from `.env`, never logged),
-pick a current Flash model from the key's model list and check free-tier limits; prompt =
-question + catalogue rows for named stars + top retrieved passages with [n] citation numbers;
-instructions: answer only from supplied context, cite [n], say "not in the sources" otherwise,
-mark habitability claims as preliminary; reasoning trace (steps: parse targets → catalogue lookup
-→ retrieval → answer) shown in the UI; validate that cited [n] exist; handle rate-limit/429
-errors kindly. Step 5 chat page (minimal).
+**Phase 9: Data visualization** (ask the user before starting). Light curves: from an uploaded
+light-curve FITS (or the bundled Kepler files), plot normalised flux vs time; phase-fold on a
+planet's period/epoch (from the KOI table) to show the transit; smoothing (binned median) filter;
+measure transit depth/duration from the data and compare with the catalogue (report rec 6.4).
+Spectra: **we have no real spectrum file yet**: do not fake one. Options to discuss with the user:
+download a real public spectrum (e.g. a SDSS/LAMOST spectrum of a Kepler star, if one exists) or
+support user-uploaded 1-D spectrum FITS/CSV with line markers (H-beta 4861, Mg I b 5183, Na I D 5893 Å).
+Use Recharts (frontend) for interactive charts; downsample on the backend.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`

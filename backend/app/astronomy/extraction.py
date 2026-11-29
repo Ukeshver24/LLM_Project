@@ -316,6 +316,48 @@ def extract_stars(ds: ParsedDataset, source: str) -> list[Star]:
     return extract_from_fits_header(ds, source)
 
 
+# ---------------------------------------------------------------- planets
+
+# field -> (column aliases, unit label)
+PLANET_FIELDS: dict[str, tuple[list[str], str]] = {
+    "period_days": (["pl_orbper", "koi_period", "period"], "days"),
+    "radius_earth": (["pl_rade", "koi_prad"], "Earth radii"),
+    "semi_major_axis_au": (["pl_orbsmax", "koi_sma"], "AU"),
+    "insolation_earth": (["pl_insol", "koi_insol"], "× Earth's insolation"),
+    "equilibrium_temp_k": (["pl_eqt", "koi_teq"], "K"),
+    "transit_depth": (["pl_trandep"], "%"),
+    "transit_duration_hours": (["pl_trandur", "koi_duration"], "hours"),
+    "discovery_year": (["disc_year"], ""),
+}
+
+
+def extract_planets(df: pd.DataFrame, source: str) -> list[dict[str, Any]]:
+    """Planet rows (name, host, orbit, size, insolation …) from a planet/KOI table."""
+    name_col = _find_column(df, ["pl_name", "kepler_name"])
+    if not name_col:
+        return []
+    host_col = _find_column(df, ["hostname", "host_name"])
+    disp_col = _find_column(df, ["koi_disposition", "disposition"])
+    cols = {f: _find_column(df, aliases) for f, (aliases, _) in PLANET_FIELDS.items()}
+    planets = []
+    for _, row in df.iterrows():
+        name = _text(row[name_col])
+        if not name:
+            continue
+        planet: dict[str, Any] = {
+            "name": name,
+            "host": _text(row[host_col]) if host_col else name.rsplit(" ", 1)[0],
+            "source": source,
+        }
+        if disp_col:
+            planet["disposition"] = _text(row[disp_col])
+        for field_name, col in cols.items():
+            if col:
+                planet[field_name] = _number(row[col])
+        planets.append(planet)
+    return planets
+
+
 # ---------------------------------------------------------------- merging
 
 

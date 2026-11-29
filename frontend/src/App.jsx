@@ -2,6 +2,7 @@ import { BrowserRouter, Route, Routes } from 'react-router'
 
 import Layout from './components/Layout'
 import { STEPS } from './config/steps'
+import AssistantPage from './pages/AssistantPage'
 import CataloguePage from './pages/CataloguePage'
 import HomePage from './pages/HomePage'
 import IngestionPage from './pages/IngestionPage'
@@ -16,6 +17,7 @@ const STEP_PAGES = {
   '/parsing': ParsingPage,
   '/parameters': CataloguePage,
   '/knowledge': KnowledgePage,
+  '/reasoning': AssistantPage,
 }
 
 export default function App() {

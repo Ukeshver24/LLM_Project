@@ -51,6 +51,7 @@ class Settings(BaseSettings):
     llm_provider: str = ""
     llm_model: str = ""
     llm_api_key: str = ""
+    llm_timeout_s: float = 60.0
 
     def resolve(self, path: Path) -> Path:
         """Turn a relative path from settings into an absolute path."""

@@ -36,9 +36,19 @@ def _normalise(text: str) -> str:
     return re.sub(r"[\s\-]+", " ", text.lower())
 
 
+def name_pattern(name: str) -> re.Pattern:
+    """Match a name as a whole word, optionally followed by a planet letter
+    ('kepler 186' matches 'Kepler-186f' and 'Kepler-186 f', but not 'Kepler-1860')."""
+    return re.compile(rf"\b{re.escape(_normalise(name))}(?: ?[a-z])?\b")
+
+
 def mentions(text: str, identifiers: list[str]) -> list[str]:
     norm = _normalise(text)
-    return [i for i in identifiers if re.search(rf"\b{re.escape(_normalise(i))}", norm)]
+    return [i for i in identifiers if name_pattern(i).search(norm)]
+
+
+def normalise(text: str) -> str:
+    return _normalise(text)
 
 
 def rerank(hits: list[dict], query: str, top_k: int) -> list[dict]:

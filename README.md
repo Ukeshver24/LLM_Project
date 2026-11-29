@@ -6,10 +6,18 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 7 done: upload and validate files (Step 1), read and clean FITS light
+> 🚧 **Status:** Phase 8 done: upload and validate files (Step 1), read and clean FITS light
 > curves and catalogue tables (Step 2), extract a validated star catalogue with CSV export
-> (Step 3), search 13 astronomy papers/manuals with cited passages (Step 4).
-> The Gemini-powered assistant comes next.
+> (Step 3), search 13 astronomy papers/manuals with cited passages (Step 4), and ask a
+> Gemini-powered assistant that answers only from your data and the literature, with
+> citations and a reasoning trace (Step 5). Visualizations come next.
+
+## AI assistant (Gemini)
+
+Set in `.env` (see `.env.example`): `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`,
+`LLM_API_KEY=<your key from aistudio.google.com>`. The key stays in the backend; the browser
+never sees it. Only the question, the few catalogue rows for the stars you ask about and the
+retrieved literature passages are sent to Gemini, not your uploaded files.
 >
 > Quick demo: open **Data Ingestion** → **Load demo data**, then **Parameter Extraction**.
 
@@ -127,6 +135,8 @@ Embeddings are computed locally, so no API key is needed for this step.
 | GET | `/api/knowledge/status` | Knowledge-base documents, index info and build progress |
 | POST | `/api/knowledge/index` | (Re)build the vector index in the background |
 | POST | `/api/knowledge/search` | `{query, top_k}` → passages with citation, page and match % |
+| GET | `/api/assistant/status` | Is the AI service configured? (provider, model) |
+| POST | `/api/assistant/ask` | `{question, history}` → cited answer, sources, catalogue data, reasoning trace |
 
 ### How the catalogue is built
 - Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).

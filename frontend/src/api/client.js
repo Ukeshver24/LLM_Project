@@ -68,6 +68,10 @@ export const buildKnowledgeIndex = () => apiRequest('POST', '/knowledge/index')
 export const searchKnowledge = (query, topK = 5) =>
   apiRequest('POST', '/knowledge/search', { body: { query, top_k: topK }, timeoutMs: 120000 })
 
+export const getAssistantStatus = (options) => apiRequest('GET', '/assistant/status', options)
+export const askAssistant = (question, history) =>
+  apiRequest('POST', '/assistant/ask', { body: { question, history }, timeoutMs: 120000 })
+
 // Upload one file. Uses XMLHttpRequest because fetch() cannot report upload progress.
 export function uploadFile(file, onProgress) {
   return new Promise((resolve, reject) => {
