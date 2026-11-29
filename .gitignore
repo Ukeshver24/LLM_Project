@@ -27,6 +27,8 @@ data/reports/*
 !data/reports/.gitkeep
 chroma_db/*
 !chroma_db/.gitkeep
+# knowledge-base PDFs are downloaded by a script, not re-published
+data/knowledge_base/papers/
 
 # ---- Local databases ----
 *.sqlite3
