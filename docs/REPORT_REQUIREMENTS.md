@@ -7,6 +7,10 @@ from the report screenshots** (see "Data accuracy notes" below).
 
 ## UI layout (report Chapter 7)
 
+> **User decision 2026-11-29:** do not copy these layouts. The list below is only a
+> checklist of *features* each step should offer; the actual screens are our own
+> minimal, easy-to-use design.
+
 - Dark theme. Left **sidebar** with "AstroMind" logo and 7 modules:
   Data Ingestion · Parsing & Preprocessing · Parameter Extraction ·
   Knowledge Retrieval · LLM Reasoning · Visualize Data · Generate Report.

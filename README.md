@@ -6,8 +6,8 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 3 done: backend API and frontend shell (7-step sidebar, live backend
-> status). Data upload comes next.
+> 🚧 **Status:** Phase 4 done: upload and validate FITS / CSV / TSV / TXT files (Step 1 page).
+> Parsing with Astropy and Pandas comes next.
 > See [CLAUDE.md](CLAUDE.md) for detailed progress.
 
 ## Features (planned)
@@ -86,6 +86,18 @@ npm run dev
 ```
 
 Open http://localhost:5173. The home page shows whether the backend is reachable.
+
+## API endpoints (so far)
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Is the backend running? |
+| GET | `/api/uploads` | List uploaded files, size limit and allowed types |
+| POST | `/api/uploads` | Upload one file (form field `file`) |
+| DELETE | `/api/uploads/{id}` | Delete an uploaded file |
+
+Uploads are checked for type (`.fits .fit .fts .csv .tsv .txt`), size (`MAX_UPLOAD_MB`, default 50)
+and content (FITS signature / readable text), then saved in `data/uploads/`.
 
 ## Running tests
 

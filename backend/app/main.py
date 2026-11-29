@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routes import health
+from app.routes import health, uploads
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("astromind")
@@ -48,6 +48,7 @@ async def unhandled_error(request: Request, exc: Exception) -> JSONResponse:
 
 # All API routes live under /api
 app.include_router(health.router, prefix="/api")
+app.include_router(uploads.router, prefix="/api")
 
 
 @app.get("/", include_in_schema=False)

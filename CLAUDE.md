@@ -25,9 +25,13 @@ Seven feature stages:
    references; export to PDF and CSV.
 
 **Project report:** the user's report is summarised in
-[docs/REPORT_REQUIREMENTS.md](docs/REPORT_REQUIREMENTS.md). Read it before building any UI
-or feature: it defines screen layouts, buttons, metrics and the tech named in the report.
-Never copy numbers from the report screenshots: compute them from real data.
+[docs/REPORT_REQUIREMENTS.md](docs/REPORT_REQUIREMENTS.md). Use it for **which features**
+exist (7 stages, metrics, exports, tech stack). Never copy numbers from the report
+screenshots: compute them from real data.
+
+**UI design rule (user, 2026-11-29):** do **not** copy the report's screenshot layouts.
+Design our own **minimal, easy-to-use** screens: one clear task per page, few controls,
+plain labels, helpful empty/error states, keep the dark theme and 7-step sidebar.
 
 ## 2. About the user and how to work
 
@@ -117,7 +121,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 1 | Project initialization & folder structure | ✅ Done (2026-11-29) |
 | 2 | Backend setup (FastAPI) | ✅ Done (2026-11-29) |
 | 3 | Frontend setup (React, Vite, Tailwind) | ✅ Done (2026-11-29) |
-| 4 | Dataset upload & validation | ☐ |
+| 4 | Dataset upload & validation | ✅ Done (2026-11-29) |
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ☐ |
 | 6 | Stellar parameter extraction & catalogue table | ☐ |
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ☐ |
@@ -164,6 +168,21 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Tests: `npm run lint` clean, `npm run build` OK; live: `/` 200, `/visualize` 200,
   `/api/health` via proxy 200; backend stopped → proxy 502 → UI shows "Cannot reach the
   backend". Health shows `llm_configured: false` because `LLM_MODEL` is empty (set in Phase 8).
+- **2026-11-29**: User asked for an own **minimal UI** instead of the report's layouts (rule in §1).
+- **2026-11-29**: **Phase 4 done.** Backend `app/services/uploads.py` + `app/routes/uploads.py`:
+  `GET /api/uploads` (files + `max_upload_mb` + `allowed_extensions`), `POST /api/uploads`
+  (multipart `file`; returns `{file, log}`), `DELETE /api/uploads/{id}` (204).
+  Allowed: .fits/.fit/.fts (kind `fits`) and .csv/.tsv/.txt (kind `table`). Streams in 1 MB chunks
+  to `<id>.<ext>.part`, 413 over limit, 400 for empty / wrong type / FITS without `SIMPLE  =` /
+  binary or non-UTF-8 text / comment-only table; WARNING (not rejection) if FITS size isn't a
+  multiple of 2880. Stored as `data/uploads/<uuid hex><ext>` + `<id>.json` metadata
+  (no database yet: JSON sidecars keep it simple). Ids validated as 32 hex chars.
+  Frontend `/ingestion` = `IngestionPage` (own minimal design): click/drop picker, selected
+  file card, Upload button, progress bar (XHR), "Your files" list with delete, "Activity" log.
+  `src/api/client.js` now has `apiRequest`, `listUploads`, `deleteUpload`, `uploadFile`.
+  Tests: pytest 17/17 (12 new in `tests/test_uploads.py`, using a temp upload dir);
+  lint clean; build OK; e2e through Vite proxy: FITS 201, CSV 201, fake FITS 400, .exe 400,
+  list + delete OK, uploads folder left clean.
 
 ## 9. Decisions
 
@@ -187,13 +206,14 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 4: Dataset upload & validation.** Backend: `POST /api/upload` (multipart) that
-checks extension (.fits/.fit/.fts/.csv/.tsv/.txt catalogues), size limit (`MAX_UPLOAD_MB`),
-FITS magic bytes ("SIMPLE  =") / readable text for CSV, safe file names (no path tricks),
-saves to `data/uploads/`, and returns an id + log entries; `GET /api/uploads` lists files.
-Frontend Step 1 page per report Fig 7.1: drag & drop + browse + Upload button, progress %,
-"System Logs & Parsing Status" panel with timestamped INFO/SUCCESS/ERROR lines.
-pytest tests for valid/invalid uploads. Real Kepler-186 data comes in Phase 5.
+**Phase 5: Parsing & preprocessing.** Needs the user's OK to download real Kepler-186 data
+(NASA Exoplanet Archive table as CSV; a Kepler light-curve FITS from MAST), recorded in
+`data/astronomy/SOURCES.md`. Install astropy (+ pandas, numpy; astroquery if used for
+downloads). Backend: parse an uploaded file by id → FITS: list HDUs, header keywords
+(OBJECT, RA_OBJ, DEC_OBJ, TEFF, KEPMAG…), table columns/rows; CSV/TSV/TXT: pandas read
+with comment lines `#`, delimiter detection; cleaning (drop empty rows, NaN/inf handling,
+numeric conversion) with a summary of what changed. Frontend Step 2 page (minimal): pick an
+uploaded file → see header/metadata, column list, preview rows, cleaning summary. Tests.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`

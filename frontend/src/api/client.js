@@ -1,5 +1,7 @@
-// Small helper for calling the AstroMind backend.
+// Small helpers for calling the AstroMind backend.
 // All requests go to relative "/api/..." URLs; Vite forwards them to FastAPI.
+
+const BACKEND_DOWN = 'Cannot reach the backend. Is the FastAPI server running?'
 
 export class ApiError extends Error {
   constructor(message, status) {
@@ -9,35 +11,69 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiGet(path, { signal, timeoutMs = 8000 } = {}) {
+// Turn a FastAPI error body into one readable sentence.
+function errorMessage(body, status) {
+  const detail = body?.detail
+  if (typeof detail === 'string') return detail
+  if (Array.isArray(detail) && detail.length) {
+    return detail.map((d) => d?.msg ?? String(d)).join('; ')
+  }
+  return `Request failed (HTTP ${status})`
+}
+
+// 502/503/504 come from the Vite proxy when FastAPI is not running.
+const isProxyDown = (status) => [502, 503, 504].includes(status)
+
+export async function apiRequest(method, path, { signal, timeoutMs = 8000 } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   signal?.addEventListener('abort', () => controller.abort())
 
   try {
-    const response = await fetch(`/api${path}`, { signal: controller.signal })
+    const response = await fetch(`/api${path}`, { method, signal: controller.signal })
     if (!response.ok) {
-      // 502/503/504 come from the Vite proxy when FastAPI is not running.
-      if ([502, 503, 504].includes(response.status)) {
-        throw new ApiError('Cannot reach the backend. Is the FastAPI server running?', response.status)
-      }
-      let detail = `Request failed (HTTP ${response.status})`
-      try {
-        const body = await response.json()
-        if (body?.detail) detail = String(body.detail)
-      } catch {
-        // response was not JSON; keep the generic message
-      }
-      throw new ApiError(detail, response.status)
+      if (isProxyDown(response.status)) throw new ApiError(BACKEND_DOWN, response.status)
+      const body = await response.json().catch(() => null)
+      throw new ApiError(errorMessage(body, response.status), response.status)
     }
+    if (response.status === 204) return null
     return await response.json()
   } catch (err) {
     if (err instanceof ApiError) throw err
     if (err.name === 'AbortError') throw new ApiError('The backend did not respond in time.', 0)
-    throw new ApiError('Cannot reach the backend. Is the FastAPI server running?', 0)
+    throw new ApiError(BACKEND_DOWN, 0)
   } finally {
     clearTimeout(timer)
   }
 }
 
-export const getHealth = (options) => apiGet('/health', options)
+export const getHealth = (options) => apiRequest('GET', '/health', options)
+export const listUploads = (options) => apiRequest('GET', '/uploads', options)
+export const deleteUpload = (id) => apiRequest('DELETE', `/uploads/${id}`)
+
+// Upload one file. Uses XMLHttpRequest because fetch() cannot report upload progress.
+export function uploadFile(file, onProgress) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest()
+    xhr.open('POST', '/api/uploads')
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) onProgress?.(Math.round((e.loaded / e.total) * 100))
+    }
+    xhr.onload = () => {
+      let body = null
+      try {
+        body = JSON.parse(xhr.responseText)
+      } catch {
+        // not JSON
+      }
+      if (xhr.status >= 200 && xhr.status < 300) resolve(body)
+      else if (isProxyDown(xhr.status)) reject(new ApiError(BACKEND_DOWN, xhr.status))
+      else reject(new ApiError(errorMessage(body, xhr.status), xhr.status))
+    }
+    xhr.onerror = () => reject(new ApiError(BACKEND_DOWN, 0))
+
+    const form = new FormData()
+    form.append('file', file)
+    xhr.send(form)
+  })
+}
