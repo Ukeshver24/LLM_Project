@@ -163,6 +163,12 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Key goes in root `.env` as `LLM_API_KEY` (user pastes it; never in chat or code).
   Model name to be picked in Phase 8 from Google's current model list. Keep the code
   provider-agnostic so OpenAI could be added later.
+  **Key verified 2026-11-29**: `GET /v1beta/models` returned HTTP 200. The key is 53 chars
+  and does not start with `AIza` (newer key format), and it works. Text models available include
+  gemini-2.5-flash, gemini-2.5-pro, gemini-flash-latest, gemini-3.5-flash, gemini-3.8-flash;
+  embedding models: gemini-embedding-001, gemini-embedding-2. Plan: local Sentence
+  Transformers embeddings for RAG (no quota use); pick a Flash text model in Phase 8 after
+  checking free-tier rate limits.
 - [x] Report received 2026-11-29 → `docs/REPORT_REQUIREMENTS.md`. Adds Astroquery (data
   download) and Matplotlib (static plots for PDF/export) to the stack.
 
