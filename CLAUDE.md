@@ -126,7 +126,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 6 | Stellar parameter extraction & catalogue table | ✅ Done (2026-11-29) |
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ✅ Done (2026-11-29) |
 | 8 | LLM connection & grounded Q&A with citations | ✅ Done (2026-11-29) |
-| 9 | Data visualization (light curves, spectra, filters) | ☐ |
+| 9 | Data visualization (light curves, spectra, filters) | ✅ Done (2026-11-29) |
 | 10 | PDF & CSV report generation | ☐ |
 | 11 | Integration, testing & final demo | ☐ |
 
@@ -295,6 +295,32 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Real checks: Kepler-186f habitability (Quintana pp. 4/5/10 + [Data], marked preliminary);
   follow-up "its temperature" → Kepler-186; PDCSAP_FLUX from Kepler manuals; trick question
   (RV mass of Kepler-452b) → honestly "not in the sources". E2E via proxy 2.7–4.2 s per answer.
+- **2026-11-29**: User chose option 1 (search for a real public spectrum). **Phase 9 done.**
+  Spectra: LAMOST DR6 LRS via GAVO TAP (`dc.g-vo.org/tap`, table `lamost6.ssa_lrs`; `accref` returns
+  a VOTable, the ORIGINAL FITS comes from the Datalink `#progenitor` link). Found for Kepler-10, -22,
+  -452, -62, -90 (none for -186, -442, -1649). `backend/scripts/download_spectra.py`: ≤1.5″, best SNR,
+  identity check = header `TCOMMENT == kplr<KIC>` or (no kplr id and ≤1.0″); saved to
+  `data/astronomy/spectra/` (committed, 92 KB each) + manifest. LAMOST file = primary 5×3909
+  (flux, ivar, wavelength, andmask, ormask), **vacuum** wavelengths, header `Z` = redshift.
+  Kepler-10 has RV ≈ −100 km/s: line positions MUST be Doppler-shifted (found via a Mg I b
+  measurement discrepancy). Code: `app/astronomy/lightcurve.py` (stitch files, per-segment 1-day
+  running-median detrend masking the chosen planet's transits, phase-fold, depth = 1 − median(|dt|<0.4·dur)
+  / median(0.75–3·dur), error 1.2533·σ/√n, SNR, transits covered, binned medians (any bin with ≥1 point),
+  box model, ≤4000 plotted points), `app/astronomy/spectrum.py` (LAMOST / SDSS-loglam / table / CSV /
+  linear 1-D readers, normalise, boxcar smoothing, line depths at RV-shifted positions using the 2 lowest
+  pixels within ±3 Å vs continuum 15–40 Å; lines H-beta, Mg I b, Na I D, H-alpha with vacuum+air
+  values), `app/services/visualize.py` (targets from demo KOI table + uploads; uploads matched to stars
+  by KEPLERID / TCOMMENT; refs `demo:<path>` / `upload:<id>` resolved only from the index; lru cache).
+  Routes: `GET /api/visualize/targets`, `/lightcurve?target&planet&bin_minutes(10–360)`,
+  `/spectrum?ref&smooth(1–25)`. Results: Kepler-186 b–f all detected; **186 f: 483 ± 48 ppm from 10
+  transits vs KOI 500 ppm (0.3σ)**; 3 planets have no transit in their single demo quarter (reported).
+  Frontend: recharts 3.11.3; `components/charts/` (`chartTheme.js` colours validated with the dataviz
+  validator on surface #0c1222: blue #338ced, orange #e76624, raw grey #9c9c9c; `LightCurveChart`,
+  `SpectrumChart`, `ChartTooltip`, CSV download); `/visualize` = `VisualizePage` (lazy-loaded; star in
+  `?star=`), panels for light curve (planet select, smoothing 15–180 min, 4 stats + method note) and
+  spectrum (smoothing, line table, header facts, RV, clear "no public spectrum" message).
+  Visual check: headless Edge screenshots (`msedge --headless=new --user-data-dir=<tmp> --screenshot`).
+  Tests: `tests/test_visualize.py` (9) → **73/73**.
 
 ## 9. Decisions
 
@@ -318,14 +344,13 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 9: Data visualization** (ask the user before starting). Light curves: from an uploaded
-light-curve FITS (or the bundled Kepler files), plot normalised flux vs time; phase-fold on a
-planet's period/epoch (from the KOI table) to show the transit; smoothing (binned median) filter;
-measure transit depth/duration from the data and compare with the catalogue (report rec 6.4).
-Spectra: **we have no real spectrum file yet**: do not fake one. Options to discuss with the user:
-download a real public spectrum (e.g. a SDSS/LAMOST spectrum of a Kepler star, if one exists) or
-support user-uploaded 1-D spectrum FITS/CSV with line markers (H-beta 4861, Mg I b 5183, Na I D 5893 Å).
-Use Recharts (frontend) for interactive charts; downsample on the backend.
+**Phase 10: PDF & CSV report** (ask the user before starting). "Generate Report" page: pick a
+target star → report with summary metrics (objects analysed, target, measured transit depth/SNR,
+data-quality indicators with DOCUMENTED formulas, no made-up "AI confidence" number unless its
+method is defined and explained), AI narrative from the Phase 8 assistant (cited, preliminary
+wording), Matplotlib figures (folded light curve, spectrum if available), catalogue table, references
+(knowledge-base citations + data acknowledgements). Export PDF (reportlab or matplotlib-only; pick the
+lighter, pin version) and CSV; save in `data/reports/`.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`

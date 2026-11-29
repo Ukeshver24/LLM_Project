@@ -15,7 +15,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routes import assistant, catalogue, health, knowledge, parsing, uploads
+from app.routes import assistant, catalogue, health, knowledge, parsing, uploads, visualize
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("astromind")
@@ -78,6 +78,7 @@ app.include_router(parsing.router, prefix="/api")
 app.include_router(catalogue.router, prefix="/api")
 app.include_router(knowledge.router, prefix="/api")
 app.include_router(assistant.router, prefix="/api")
+app.include_router(visualize.router, prefix="/api")
 
 
 @app.get("/", include_in_schema=False)

@@ -68,6 +68,19 @@ export const buildKnowledgeIndex = () => apiRequest('POST', '/knowledge/index')
 export const searchKnowledge = (query, topK = 5) =>
   apiRequest('POST', '/knowledge/search', { body: { query, top_k: topK }, timeoutMs: 120000 })
 
+export const getVisualizeTargets = (options) =>
+  apiRequest('GET', '/visualize/targets', { timeoutMs: 60000, ...options })
+export const getLightCurve = (target, planet, binMinutes, options) => {
+  const q = new URLSearchParams({ target, bin_minutes: String(binMinutes) })
+  if (planet) q.set('planet', planet)
+  return apiRequest('GET', `/visualize/lightcurve?${q}`, { timeoutMs: 120000, ...options })
+}
+export const getSpectrum = (ref, smooth, options) =>
+  apiRequest('GET', `/visualize/spectrum?${new URLSearchParams({ ref, smooth: String(smooth) })}`, {
+    timeoutMs: 60000,
+    ...options,
+  })
+
 export const getAssistantStatus = (options) => apiRequest('GET', '/assistant/status', options)
 export const askAssistant = (question, history) =>
   apiRequest('POST', '/assistant/ask', { body: { question, history }, timeoutMs: 120000 })

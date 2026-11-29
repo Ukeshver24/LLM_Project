@@ -10,7 +10,9 @@ and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar syst
 > curves and catalogue tables (Step 2), extract a validated star catalogue with CSV export
 > (Step 3), search 13 astronomy papers/manuals with cited passages (Step 4), and ask a
 > Gemini-powered assistant that answers only from your data and the literature, with
-> citations and a reasoning trace (Step 5). Visualizations come next.
+> citations and a reasoning trace (Step 5), and explore real Kepler light curves (folded transits
+> with measured depths) and LAMOST spectra with marked absorption lines (Step 6).
+> Report generation comes next.
 
 ## AI assistant (Gemini)
 
@@ -26,6 +28,8 @@ retrieved literature passages are sent to Gemini, not your uploaded files.
 Real NASA data for Kepler-186 (main demo) and 7 comparison systems is in `data/astronomy/`
 (sources: `data/astronomy/SOURCES.md`). Upload any of those files on the **Data Ingestion** page.
 To re-download: `backend\.venv\Scripts\python.exe backend\scripts\download_demo_data.py`
+(light curves and tables) and `backend\.venv\Scripts\python.exe backend\scripts\download_spectra.py`
+(LAMOST DR6 spectra of Kepler-10, -22, -452, -62 and -90; Kepler-186 has no public spectrum).
 > See [CLAUDE.md](CLAUDE.md) for detailed progress.
 
 ## Features (planned)
@@ -137,6 +141,9 @@ Embeddings are computed locally, so no API key is needed for this step.
 | POST | `/api/knowledge/search` | `{query, top_k}` → passages with citation, page and match % |
 | GET | `/api/assistant/status` | Is the AI service configured? (provider, model) |
 | POST | `/api/assistant/ask` | `{question, history}` → cited answer, sources, catalogue data, reasoning trace |
+| GET | `/api/visualize/targets` | Stars with available light curves, spectra and planet orbits |
+| GET | `/api/visualize/lightcurve` | `?target&planet&bin_minutes` → full / folded light curve + measured transit depth |
+| GET | `/api/visualize/spectrum` | `?ref&smooth` → normalised spectrum, absorption-line depths, radial velocity |
 
 ### How the catalogue is built
 - Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).
