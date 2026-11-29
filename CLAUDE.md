@@ -132,12 +132,15 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   `.env.example`, `README.md`, and `SOURCES.md` files in `data/astronomy` and
   `data/knowledge_base`. Ran `git init -b main` (no commits yet).
   Test: a fake `.env` and a fake upload were correctly ignored by Git; tree verified.
+- **2026-11-29**: First commit `07b08ac` pushed to GitHub (`origin/main`).
 
 ## 9. Decisions
 
 - [x] Architecture in section 5: approved.
 - [x] Database: SQLite first (via SQLAlchemy), PostgreSQL optional later.
 - [x] Git: repository initialized on branch `main`.
+- [x] GitHub remote: `origin` = https://github.com/Ukeshver24/LLM_Project (public).
+  User allows Claude to commit and push to it without asking. Never commit `.env` or secrets.
 - [ ] LLM provider (decide by Phase 8).
 
 ## 10. Next task
