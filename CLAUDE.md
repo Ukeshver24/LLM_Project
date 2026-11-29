@@ -24,6 +24,11 @@ Seven feature stages:
 7. **Report Generation**: insight reports with summary metrics, AI explanations and
    references; export to PDF and CSV.
 
+**Project report:** the user's report is summarised in
+[docs/REPORT_REQUIREMENTS.md](docs/REPORT_REQUIREMENTS.md). Read it before building any UI
+or feature: it defines screen layouts, buttons, metrics and the tech named in the report.
+Never copy numbers from the report screenshots: compute them from real data.
+
 ## 2. About the user and how to work
 
 - The user is a **beginner**. Explain in simple English.
@@ -154,7 +159,10 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 - [x] Git: repository initialized on branch `main`.
 - [x] GitHub remote: `origin` = https://github.com/Ukeshver24/LLM_Project (public).
   User allows Claude to commit and push to it without asking. Never commit `.env` or secrets.
-- [ ] LLM provider (decide by Phase 8).
+- [ ] LLM provider (decide by Phase 8). The report names **OpenAI API / Google Gemini API**,
+  so prefer one of those (Gemini has a free tier). Keep it configurable.
+- [x] Report received 2026-11-29 → `docs/REPORT_REQUIREMENTS.md`. Adds Astroquery (data
+  download) and Matplotlib (static plots for PDF/export) to the stack.
 
 ## 10. Next task
 
