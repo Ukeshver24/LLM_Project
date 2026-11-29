@@ -1,12 +1,17 @@
 """Shared test setup."""
 
-from pathlib import Path
+import os
 
-import pytest
-from fastapi.testclient import TestClient
+# Tests use a fake embedder; never load the real model in the background.
+os.environ["PRELOAD_MODELS"] = "false"
 
-from app.config import PROJECT_ROOT, get_settings
-from app.main import app
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.config import PROJECT_ROOT, get_settings  # noqa: E402
+from app.main import app  # noqa: E402
 
 DEMO_DIR = PROJECT_ROOT / "data" / "astronomy"
 KEPLER186_DIR = DEMO_DIR / "kepler186"

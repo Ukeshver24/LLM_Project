@@ -5,6 +5,7 @@ import { STEPS } from './config/steps'
 import CataloguePage from './pages/CataloguePage'
 import HomePage from './pages/HomePage'
 import IngestionPage from './pages/IngestionPage'
+import KnowledgePage from './pages/KnowledgePage'
 import NotFoundPage from './pages/NotFoundPage'
 import ParsingPage from './pages/ParsingPage'
 import StepPlaceholderPage from './pages/StepPlaceholderPage'
@@ -14,6 +15,7 @@ const STEP_PAGES = {
   '/ingestion': IngestionPage,
   '/parsing': ParsingPage,
   '/parameters': CataloguePage,
+  '/knowledge': KnowledgePage,
 }
 
 export default function App() {

@@ -6,9 +6,10 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 6 done: upload and validate files (Step 1), read and clean FITS light
+> 🚧 **Status:** Phase 7 done: upload and validate files (Step 1), read and clean FITS light
 > curves and catalogue tables (Step 2), extract a validated star catalogue with CSV export
-> (Step 3). Knowledge retrieval (RAG) comes next.
+> (Step 3), search 13 astronomy papers/manuals with cited passages (Step 4).
+> The Gemini-powered assistant comes next.
 >
 > Quick demo: open **Data Ingestion** → **Load demo data**, then **Parameter Extraction**.
 
@@ -96,6 +97,20 @@ npm run dev
 
 Open http://localhost:5173. The home page shows whether the backend is reachable.
 
+## Knowledge base (RAG) setup
+
+The knowledge base is 13 real documents listed in `data/knowledge_base/SOURCES.md`. The PDFs
+are not stored in git; download and index them once (run from the project root):
+
+```powershell
+backend\.venv\Scripts\python.exe backend\scripts\download_knowledge_base.py
+backend\.venv\Scripts\python.exe backend\scripts\build_knowledge_index.py
+```
+
+The second command can also be started with **Build index** on the Knowledge Retrieval page.
+It downloads the embedding model (~90 MB, once) and takes a few minutes on a normal CPU.
+Embeddings are computed locally, so no API key is needed for this step.
+
 ## API endpoints (so far)
 
 | Method | Path | Purpose |
@@ -109,6 +124,9 @@ Open http://localhost:5173. The home page shows whether the backend is reachable
 | GET | `/api/catalogue` | Star catalogue merged from all uploaded files |
 | GET | `/api/catalogue.csv` | The same catalogue as a CSV download |
 | POST | `/api/demo/load` | Add the bundled real NASA Kepler demo files to the uploads |
+| GET | `/api/knowledge/status` | Knowledge-base documents, index info and build progress |
+| POST | `/api/knowledge/index` | (Re)build the vector index in the background |
+| POST | `/api/knowledge/search` | `{query, top_k}` → passages with citation, page and match % |
 
 ### How the catalogue is built
 - Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).

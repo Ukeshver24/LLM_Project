@@ -14,6 +14,13 @@ astropy==8.0.3
 pandas==3.1.1
 numpy==2.4.6
 
+# ---- Knowledge retrieval / RAG (Phase 7) ----
+pypdf==7.2.0                     # PDF text extraction
+langchain-text-splitters==1.2.0  # chunking (installs langchain-core)
+sentence-transformers==6.3.0     # local embeddings (installs PyTorch, transformers)
+torch==2.15.0
+chromadb==1.5.9                  # vector database
+
 # ---- Testing ----
 pytest==9.2.0
 httpx==0.29.0              # used by FastAPI's TestClient and scripts/download_demo_data.py

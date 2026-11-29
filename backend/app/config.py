@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     chunk_size: int = 1000
     chunk_overlap: int = 150
     retrieval_top_k: int = 5
+    # Load the embedding model in the background at startup so the first search is fast.
+    preload_models: bool = True
 
     # ---- LLM (configured in Phase 8) ----
     llm_provider: str = ""

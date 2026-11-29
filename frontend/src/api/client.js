@@ -24,13 +24,18 @@ function errorMessage(body, status) {
 // 502/503/504 come from the Vite proxy when FastAPI is not running.
 const isProxyDown = (status) => [502, 503, 504].includes(status)
 
-export async function apiRequest(method, path, { signal, timeoutMs = 8000 } = {}) {
+export async function apiRequest(method, path, { signal, timeoutMs = 8000, body } = {}) {
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), timeoutMs)
   signal?.addEventListener('abort', () => controller.abort())
 
   try {
-    const response = await fetch(`/api${path}`, { method, signal: controller.signal })
+    const init = { method, signal: controller.signal }
+    if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' }
+      init.body = JSON.stringify(body)
+    }
+    const response = await fetch(`/api${path}`, init)
     if (!response.ok) {
       if (isProxyDown(response.status)) throw new ApiError(BACKEND_DOWN, response.status)
       const body = await response.json().catch(() => null)
@@ -56,6 +61,12 @@ export const getCatalogue = (options) =>
   apiRequest('GET', '/catalogue', { timeoutMs: 120000, ...options })
 export const loadDemoData = () => apiRequest('POST', '/demo/load', { timeoutMs: 60000 })
 export const CATALOGUE_CSV_URL = '/api/catalogue.csv'
+
+export const getKnowledgeStatus = (options) => apiRequest('GET', '/knowledge/status', options)
+export const buildKnowledgeIndex = () => apiRequest('POST', '/knowledge/index')
+// The first search loads the embedding model, which can take a little while.
+export const searchKnowledge = (query, topK = 5) =>
+  apiRequest('POST', '/knowledge/search', { body: { query, top_k: topK }, timeoutMs: 120000 })
 
 // Upload one file. Uses XMLHttpRequest because fetch() cannot report upload progress.
 export function uploadFile(file, onProgress) {

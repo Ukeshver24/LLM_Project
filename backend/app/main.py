@@ -6,23 +6,48 @@ Then open http://127.0.0.1:8000/docs for the interactive API page.
 """
 
 import logging
+import os
+import threading
+from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.config import get_settings
-from app.routes import catalogue, health, parsing, uploads
+from app.routes import catalogue, health, knowledge, parsing, uploads
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 logger = logging.getLogger("astromind")
 
+# Hugging Face: no usage telemetry from this app.
+os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
+
 settings = get_settings()
+
+
+def _preload_embedding_model() -> None:
+    try:
+        from app.rag.embeddings import get_embedder
+
+        get_embedder()
+        logger.info("Embedding model loaded.")
+    except Exception:  # noqa: BLE001 - the app still works; the first search loads it instead
+        logger.exception("Could not preload the embedding model.")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    if settings.preload_models:
+        threading.Thread(target=_preload_embedding_model, daemon=True).start()
+    yield
+
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
     description="LLM-powered astronomy data analysis and knowledge assistant.",
+    lifespan=lifespan,
 )
 
 # CORS: allow only our own frontend (React dev server) to call this API.
@@ -51,6 +76,7 @@ app.include_router(health.router, prefix="/api")
 app.include_router(uploads.router, prefix="/api")
 app.include_router(parsing.router, prefix="/api")
 app.include_router(catalogue.router, prefix="/api")
+app.include_router(knowledge.router, prefix="/api")
 
 
 @app.get("/", include_in_schema=False)

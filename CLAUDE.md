@@ -124,7 +124,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 4 | Dataset upload & validation | ✅ Done (2026-11-29) |
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ✅ Done (2026-11-29) |
 | 6 | Stellar parameter extraction & catalogue table | ✅ Done (2026-11-29) |
-| 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ⏳ Waiting for paper approval |
+| 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ✅ Done (2026-11-29) |
 | 8 | LLM connection & grounded Q&A with citations | ☐ |
 | 9 | Data visualization (light curves, spectra, filters) | ☐ |
 | 10 | PDF & CSV report generation | ☐ |
@@ -238,6 +238,36 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Tests: `tests/test_extraction.py` (8), total 34/34. E2E via proxy: demo load → 8 stars
   (Extracted: Kepler-186, -22, -452, -62; Partial: -10, -1649, -442, -90 [no spectral type in
   archive]); CSV 9 lines; uploads cleaned.
+- **2026-11-29**: User approved knowledge base groups **A + B + C**. **Phase 7 done.**
+  Knowledge base: `data/knowledge_base/documents.json` (13 docs, arXiv IDs/DOIs verified via arXiv
+  API) + `SOURCES.md`. Borucki 2010 has no free copy (Science; arXiv none; science.org/aanda.org
+  return 403 to scripts: do not bypass) → Koch et al. 2010 (arXiv:1001.0268) used instead; Pence 2010
+  → official IAU FITS 3.0 PDF from fits.gsfc.nasa.gov. ML papers (Vaswani/Brown/Lewis) excluded by
+  decision. `backend/scripts/download_knowledge_base.py` downloads to `data/knowledge_base/papers/`
+  (**git-ignored**: author versions are personal-use only) and verifies a phrase on the first pages
+  (strip soft hyphens U+00AD). Packages pinned: pypdf 7.2.0, langchain-text-splitters 1.2.0,
+  sentence-transformers 6.3.0, torch 2.15.0, chromadb 1.5.9 (also pulls transformers 5.24.1,
+  langchain-core 1.8.5, langsmith; no tracing unless LANGSMITH env vars are set).
+  Code `app/rag/`: `documents.py` (catalogue, `extract_pages` → (pages, unreadable page numbers);
+  `pages_from_raw` cuts research papers at the References heading; `clean_text` removes soft
+  hyphens, zero-width chars, ligatures, line-break hyphenation), `chunking.py`
+  (RecursiveCharacterTextSplitter CHUNK_SIZE 1000/OVERLAP 150, skip <200 chars or <55 % letters,
+  metadata doc_id/citation/title/year/venue/page/url/doi), `embeddings.py` (SentenceTransformer
+  all-MiniLM-L6-v2, normalised, lazy singleton), `store.py` (Chroma PersistentClient in `chroma_db/`,
+  collection `astronomy_knowledge`, cosine, telemetry off; match % = (1 − distance)·100),
+  `ranking.py` (hybrid: fetch k·6 candidates, +0.15 if passage mentions an identifier from the
+  question — Kepler-452b→"Kepler-452", KOI-571, KIC n, PDCSAP_FLUX…; reported match % stays pure
+  similarity; `mentions` field), `service.py` (background build thread + lock + progress state,
+  `chroma_db/index_info.json`, status, search with validation/409s). Routes: `GET /api/knowledge/status`,
+  `POST /api/knowledge/index` (202, background), `POST /api/knowledge/search {query, top_k}`.
+  CLI `backend/scripts/build_knowledge_index.py`. `PRELOAD_MODELS` (default true) loads the model in
+  a background thread at startup (lifespan); tests set it false in conftest.
+  Real index: **1575 chunks** from 13 docs (~3–5 min on CPU; Jenkins 2015 p.17 unreadable by pypdf).
+  Quality check: correct source ranked first for 6/6 sample questions after hybrid ranking.
+  Frontend `/knowledge` = `KnowledgePage`: index status + Build/Rebuild with progress polling, search
+  box + 3 example questions, `SourceCard` (citation, page, match %, mentions, excerpt, source/DOI
+  links), Library list. Tests: `tests/test_knowledge.py` (10, FakeEmbedder), total **44/44**.
+  E2E via proxy: first search 0.23 s after preload.
 
 ## 9. Decisions
 
@@ -261,14 +291,14 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 7: RAG pipeline. Waiting for the user to approve the knowledge-base papers.**
-Proposed: open-access (arXiv) versions of the astronomy references in the user's report
-(Quintana 2014, Borucki 2010, Pence 2010 FITS standard, Kopparapu 2013), discovery papers for the
-other demo systems, and NASA Kepler data documentation. Suggest leaving the ML papers (Vaswani,
-Brown, Lewis) out of the *astronomy* knowledge base (they stay in the report's references).
-Verify every paper's identity before adding; record in `data/knowledge_base/SOURCES.md`.
-Then: text extraction (PDF), chunking, local Sentence Transformers embeddings, ChromaDB,
-similarity search with match %, citations; Step 4 page.
+**Phase 8: Gemini LLM + grounded Q&A** (ask the user before starting). Plan: provider-agnostic
+`app/llm/` client (Gemini via REST/httpx or the official SDK; key from `.env`, never logged),
+pick a current Flash model from the key's model list and check free-tier limits; prompt =
+question + catalogue rows for named stars + top retrieved passages with [n] citation numbers;
+instructions: answer only from supplied context, cite [n], say "not in the sources" otherwise,
+mark habitability claims as preliminary; reasoning trace (steps: parse targets → catalogue lookup
+→ retrieval → answer) shown in the UI; validate that cited [n] exist; handle rate-limit/429
+errors kindly. Step 5 chat page (minimal).
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`
