@@ -1,0 +1,67 @@
+# ASTROMIND – LLM
+
+An LLM-powered intelligent astronomy data analysis and knowledge assistant.
+
+Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explore
+light curves and spectra, ask questions answered from real research papers (RAG),
+and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
+
+> 🚧 **Status:** Phase 1 (project structure). The app does not run yet.
+> See [CLAUDE.md](CLAUDE.md) for detailed progress.
+
+## Features (planned)
+
+1. Data ingestion: upload and validate FITS / CSV / catalogue files
+2. Parsing and preprocessing with Astropy and Pandas
+3. Stellar parameter extraction (ID, RA, Dec, magnitude, spectral type, Teff)
+4. Knowledge retrieval (RAG) with ChromaDB and source citations
+5. Grounded LLM chat assistant
+6. Visualizations: transit light curves and absorption spectra
+7. PDF and CSV report generation
+
+## Tech stack
+
+- **Backend:** Python 3.11, FastAPI, Pandas, NumPy, Astropy
+- **RAG:** ChromaDB, Sentence Transformers, LangChain (text splitting)
+- **LLM:** configurable provider (set in `.env`)
+- **Frontend:** React, Vite, Tailwind CSS, Recharts
+- **Databases:** SQLite (structured records), ChromaDB (vectors)
+
+## Project structure
+
+```
+backend/app/        FastAPI app (routes, services, astronomy, rag, llm, utils)
+backend/tests/      Backend tests (pytest)
+frontend/           React + Vite web app
+data/astronomy/     Real astronomy datasets (see SOURCES.md)
+data/knowledge_base/ Research papers for RAG (see SOURCES.md)
+data/uploads/       User uploads (not committed)
+data/reports/       Generated reports (not committed)
+chroma_db/          Vector database (not committed)
+docs/               Documentation
+```
+
+## Requirements
+
+- Python 3.11
+- Node.js 18+ and npm
+- Git
+
+## Setup
+
+1. Copy the environment template and fill in your values:
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+2. Backend setup: *added in Phase 2.*
+3. Frontend setup: *added in Phase 3.*
+
+## Security
+
+- API keys go only in `.env`, which is git-ignored.
+- The frontend never contains API keys; all LLM calls go through the backend.
+
+## Data and citations
+
+All datasets and documents are real and recorded in
+`data/astronomy/SOURCES.md` and `data/knowledge_base/SOURCES.md`.
