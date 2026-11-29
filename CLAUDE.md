@@ -128,7 +128,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 8 | LLM connection & grounded Q&A with citations | ✅ Done (2026-11-29) |
 | 9 | Data visualization (light curves, spectra, filters) | ✅ Done (2026-11-29) |
 | 10 | PDF & CSV report generation | ✅ Done (2026-11-29) |
-| 11 | Integration, testing & final demo | ☐ |
+| 11 | Integration, testing & final demo | ✅ Done (2026-11-29) |
 
 Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · ✅ tested & done
 
@@ -342,6 +342,18 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   `components/report/ReportView` (metric tiles with methods, narrative with citation chips, figures,
   tables, references, PDF/CSV downloads). Pinned matplotlib 3.11.2, reportlab 5.1.2.
   conftest also redirects `reports_dir` to a temp folder. Tests: `tests/test_reports.py` (8) → **82/82**.
+- **2026-11-29**: **Phase 11 done. All phases complete.** Dependency check: all 17 pins in
+  requirements.txt match the venv; `pip install --dry-run -r` resolves cleanly. Full 7-step E2E through
+  the Vite proxy on the user's real folders: **17/17 steps passed** (demo load, parse ×3, catalogue +
+  CSV, knowledge status + search, assistant, visualize targets/LC/spectrum, report + PDF + CSV).
+  **The demo data (3 uploads) and one Kepler-186 f report were intentionally left in `data/uploads`
+  and `data/reports`** so the app is demo-ready. Headless-Edge screenshots of all pages checked.
+  Added `/report?id=<id>` deep link. README rewritten as the final guide (setup from scratch, run,
+  config, how numbers are computed, API, tests, limitations; corrected: no SQL database is used,
+  storage is files + JSON metadata + ChromaDB). New docs: `docs/DEMO_GUIDE.md` (10-minute viva
+  walkthrough with expected numbers + likely questions + troubleshooting) and
+  `docs/REPORT_UPDATE_NOTES.md` (what to correct in the user's written report: screenshot values,
+  tech differences, knowledge base, evaluation, acknowledgements).
 
 ## 9. Decisions
 
@@ -365,10 +377,11 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 11: Integration, testing & final demo** (in progress): full test run, dependency check,
-end-to-end run on real servers, screenshots of every page, README (setup from scratch + demo),
-`docs/DEMO_GUIDE.md` (viva walkthrough), `docs/REPORT_UPDATE_NOTES.md` (what to correct in the
-user's written report).
+**All 11 phases are complete.** No pending task. When the user returns, ask what they need. Likely
+options: help updating the written report using `docs/REPORT_UPDATE_NOTES.md` and new screenshots;
+rehearse the demo (`docs/DEMO_GUIDE.md`); optional extras from report Chapter 6 (formal evaluation
+set of expert-verified Q&A, more missions/TESS data, deployment). Before any change: run
+`cd backend; .venv\Scripts\python.exe -m pytest` and `cd frontend; npm run lint; npm run build`.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`

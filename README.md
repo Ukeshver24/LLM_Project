@@ -1,186 +1,174 @@
 # ASTROMIND – LLM
 
-An LLM-powered intelligent astronomy data analysis and knowledge assistant.
+**An LLM-powered intelligent astronomy data analysis and knowledge assistant.**
 
-Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explore
-light curves and spectra, ask questions answered from real research papers (RAG),
-and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
+Upload astronomy data (FITS light curves, CSV/TSV/TXT catalogues), clean it, extract a validated
+star catalogue, search real research papers with cited passages (RAG), ask a Gemini-powered
+assistant that answers only from your data and the literature, explore transit light curves and
+stellar spectra, and export an insight report as PDF or CSV.
 
-> 🚧 **Status:** Phase 8 done: upload and validate files (Step 1), read and clean FITS light
-> curves and catalogue tables (Step 2), extract a validated star catalogue with CSV export
-> (Step 3), search 13 astronomy papers/manuals with cited passages (Step 4), and ask a
-> Gemini-powered assistant that answers only from your data and the literature, with
-> citations and a reasoning trace (Step 5), and explore real Kepler light curves (folded transits
-> with measured depths) and LAMOST spectra with marked absorption lines (Step 6).
-> Report generation comes next.
+Demonstration dataset: **the Kepler-186 system** (5 planets, incl. the habitable-zone planet
+Kepler-186 f) plus 7 comparison Kepler systems, all real NASA / LAMOST data.
 
-## AI assistant (Gemini)
+> **Status:** all 11 development phases complete. 82 automated backend tests pass; the full
+> 7-step demo was run end to end. Progress log and design notes: [CLAUDE.md](CLAUDE.md).
+> Viva walkthrough: [docs/DEMO_GUIDE.md](docs/DEMO_GUIDE.md).
 
-Set in `.env` (see `.env.example`): `LLM_PROVIDER=gemini`, `LLM_MODEL=gemini-3.5-flash-lite`,
-`LLM_API_KEY=<your key from aistudio.google.com>`. The key stays in the backend; the browser
-never sees it. Only the question, the few catalogue rows for the stars you ask about and the
-retrieved literature passages are sent to Gemini, not your uploaded files.
->
-> Quick demo: open **Data Ingestion** → **Load demo data**, then **Parameter Extraction**.
+## The seven steps
 
-## Demo data
-
-Real NASA data for Kepler-186 (main demo) and 7 comparison systems is in `data/astronomy/`
-(sources: `data/astronomy/SOURCES.md`). Upload any of those files on the **Data Ingestion** page.
-To re-download: `backend\.venv\Scripts\python.exe backend\scripts\download_demo_data.py`
-(light curves and tables) and `backend\.venv\Scripts\python.exe backend\scripts\download_spectra.py`
-(LAMOST DR6 spectra of Kepler-10, -22, -452, -62 and -90; Kepler-186 has no public spectrum).
-> See [CLAUDE.md](CLAUDE.md) for detailed progress.
-
-## Features (planned)
-
-1. Data ingestion: upload and validate FITS / CSV / catalogue files
-2. Parsing and preprocessing with Astropy and Pandas
-3. Stellar parameter extraction (ID, RA, Dec, magnitude, spectral type, Teff)
-4. Knowledge retrieval (RAG) with ChromaDB and source citations
-5. Grounded LLM chat assistant
-6. Visualizations: transit light curves and absorption spectra
-7. PDF and CSV report generation
+| Step | Page | What it does |
+|---|---|---|
+| 1 | Data Ingestion | Upload and validate files (type, size, real FITS/text content); **Load demo data** in one click |
+| 2 | Parsing & Preprocessing | Read FITS headers/HDUs and tables; clean data; every cleaning step is listed |
+| 3 | Parameter Extraction | Star catalogue: Object ID, RA, Dec, magnitude, spectral type, Teff, validation status; CSV export |
+| 4 | Knowledge Retrieval | Semantic search over 13 papers/manuals with citation, page and match % |
+| 5 | LLM Reasoning | Chat answers grounded in your data `[Data]` and literature `[1]…`, with a reasoning trace |
+| 6 | Visualize Data | Folded transit light curves with a measured depth; LAMOST spectra with absorption lines |
+| 7 | Generate Report | Report with documented metrics, AI narrative, figures, tables, references → PDF / CSV |
 
 ## Tech stack
 
-- **Backend:** Python 3.11, FastAPI, Pandas, NumPy, Astropy
-- **RAG:** ChromaDB, Sentence Transformers, LangChain (text splitting)
-- **LLM:** configurable provider (set in `.env`)
-- **Frontend:** React, Vite, Tailwind CSS, Recharts
-- **Databases:** SQLite (structured records), ChromaDB (vectors)
+| Layer | Technology |
+|---|---|
+| Frontend | React 19, Vite 8, Tailwind CSS 4, React Router, Recharts, lucide-react |
+| Backend | Python 3.11, FastAPI, Uvicorn, Pydantic |
+| Astronomy | Astropy (FITS), Pandas, NumPy |
+| RAG | pypdf, LangChain text splitters, Sentence Transformers (`all-MiniLM-L6-v2`, runs locally), ChromaDB |
+| LLM | Google Gemini API (`gemini-3.5-flash-lite`), provider configurable in `.env` |
+| Reports | Matplotlib (figures), ReportLab (PDF) |
+| Storage | Uploads and reports as files with JSON metadata (`data/`); vectors in ChromaDB (`chroma_db/`) |
+| Testing | pytest (82 tests), oxlint, headless-browser screenshots |
 
-## Project structure
+Exact versions are pinned in `backend/requirements.txt` and `frontend/package-lock.json`.
 
-```
-backend/app/        FastAPI app (routes, services, astronomy, rag, llm, utils)
-backend/tests/      Backend tests (pytest)
-frontend/           React + Vite web app
-data/astronomy/     Real astronomy datasets (see SOURCES.md)
-data/knowledge_base/ Research papers for RAG (see SOURCES.md)
-data/uploads/       User uploads (not committed)
-data/reports/       Generated reports (not committed)
-chroma_db/          Vector database (not committed)
-docs/               Documentation
-```
+## Setup from scratch (Windows, PowerShell)
 
-## Requirements
-
-- Python 3.11
-- Node.js 18+ and npm
-- Git
-
-## Setup
-
-1. Copy the environment template and fill in your values:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-2. **Backend setup** (run from the project root, one time):
-   ```powershell
-   python -m venv backend\.venv
-   backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
-   ```
-3. **Frontend setup** (one time):
-   ```powershell
-   cd frontend
-   npm install
-   ```
-
-## Running the backend
+Requirements: **Python 3.11**, **Node.js 18+**, **Git**, about 3 GB free disk space (PyTorch).
 
 ```powershell
-cd backend
-.venv\Scripts\python.exe -m uvicorn app.main:app --reload
-```
+git clone https://github.com/Ukeshver24/LLM_Project.git
+cd LLM_Project
 
-- API health check: http://127.0.0.1:8000/api/health
-- Interactive API docs: http://127.0.0.1:8000/docs
-- Stop the server with `Ctrl + C`.
+# 1. Settings: copy the template, then put your Gemini key in .env (LLM_API_KEY=...)
+Copy-Item .env.example .env
 
-## Running the frontend
+# 2. Backend packages (one time, several minutes)
+python -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
 
-Open a **second** terminal (keep the backend running in the first):
+# 3. Frontend packages (one time)
+cd frontend; npm install; cd ..
 
-```powershell
-cd frontend
-npm run dev
-```
-
-Open http://localhost:5173. The home page shows whether the backend is reachable.
-
-## Knowledge base (RAG) setup
-
-The knowledge base is 13 real documents listed in `data/knowledge_base/SOURCES.md`. The PDFs
-are not stored in git; download and index them once (run from the project root):
-
-```powershell
+# 4. Knowledge base: download the 13 documents and build the search index (one time, ~5 min)
 backend\.venv\Scripts\python.exe backend\scripts\download_knowledge_base.py
 backend\.venv\Scripts\python.exe backend\scripts\build_knowledge_index.py
 ```
 
-The second command can also be started with **Build index** on the Knowledge Retrieval page.
-It downloads the embedding model (~90 MB, once) and takes a few minutes on a normal CPU.
-Embeddings are computed locally, so no API key is needed for this step.
+The demo light curves, tables and spectra are already in the repository (`data/astronomy/`).
+A free Gemini API key comes from https://aistudio.google.com ("Get API key").
 
-## API endpoints (so far)
+## Running the app
 
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/health` | Is the backend running? |
-| GET | `/api/uploads` | List uploaded files, size limit and allowed types |
-| POST | `/api/uploads` | Upload one file (form field `file`) |
-| DELETE | `/api/uploads/{id}` | Delete an uploaded file |
-| GET | `/api/uploads/{id}/parsed` | Read + clean a file: metadata, header, columns, preview, cleaning steps |
-| GET | `/api/uploads/{id}/stars` | Stellar parameters extracted from one file |
-| GET | `/api/catalogue` | Star catalogue merged from all uploaded files |
-| GET | `/api/catalogue.csv` | The same catalogue as a CSV download |
-| POST | `/api/demo/load` | Add the bundled real NASA Kepler demo files to the uploads |
-| GET | `/api/knowledge/status` | Knowledge-base documents, index info and build progress |
-| POST | `/api/knowledge/index` | (Re)build the vector index in the background |
-| POST | `/api/knowledge/search` | `{query, top_k}` → passages with citation, page and match % |
-| GET | `/api/assistant/status` | Is the AI service configured? (provider, model) |
-| POST | `/api/assistant/ask` | `{question, history}` → cited answer, sources, catalogue data, reasoning trace |
-| GET | `/api/visualize/targets` | Stars with available light curves, spectra and planet orbits |
-| GET | `/api/visualize/lightcurve` | `?target&planet&bin_minutes` → full / folded light curve + measured transit depth |
-| GET | `/api/visualize/spectrum` | `?ref&smooth` → normalised spectrum, absorption-line depths, radial velocity |
-| GET | `/api/reports` | List saved reports |
-| POST | `/api/reports` | `{target, planet, include_ai}` → generate report (JSON + PDF + CSV + figures) |
-| GET | `/api/reports/{id}` | A saved report (JSON) |
-| GET | `/api/reports/{id}/files/{name}` | `report.pdf`, `report.csv`, `light_curve.png`, `spectrum.png` |
-| DELETE | `/api/reports/{id}` | Delete a report |
-
-### How the catalogue is built
-- Columns are recognised by common names (e.g. `st_teff`, `teff`, `koi_steff` → effective temperature).
-- Planet tables are grouped so each **star** appears once; files describing the same star (same name or
-  within 3″ on the sky) are merged, and disagreements between sources are listed in the notes.
-- Status: **Extracted** = all values present and valid · **Partial** = some values are not in the data
-  (never estimated) · **Check** = a value is out of range or inconsistent.
-
-Uploads are checked for type (`.fits .fit .fts .csv .tsv .txt`), size (`MAX_UPLOAD_MB`, default 50)
-and content (FITS signature / readable text), then saved in `data/uploads/`.
-
-## Running tests
+Two terminals:
 
 ```powershell
+# Terminal 1: backend (http://127.0.0.1:8000, API docs at /docs)
 cd backend
-.venv\Scripts\python.exe -m pytest
-```
+.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 
-Frontend checks:
-
-```powershell
+# Terminal 2: frontend
 cd frontend
-npm run lint
-npm run build
+npm run dev
 ```
 
-## Security
+Open **http://localhost:5173**, then **Data Ingestion → Load demo data** and follow the steps in
+the sidebar. Stop a server with `Ctrl + C`.
 
-- API keys go only in `.env`, which is git-ignored.
-- The frontend never contains API keys; all LLM calls go through the backend.
+## Configuration (`.env`)
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `LLM_PROVIDER` / `LLM_MODEL` / `LLM_API_KEY` | gemini / gemini-3.5-flash-lite / – | AI service (key stays in the backend) |
+| `LLM_TIMEOUT_S` | 60 | Max seconds to wait for Gemini |
+| `MAX_UPLOAD_MB` | 50 | Upload size limit |
+| `EMBEDDING_MODEL` | sentence-transformers/all-MiniLM-L6-v2 | Local embedding model |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` / `RETRIEVAL_TOP_K` | 1000 / 150 / 5 | RAG settings |
+| `PRELOAD_MODELS` | true | Load the embedding model at startup (fast first search) |
 
 ## Data and citations
 
-All datasets and documents are real and recorded in
-`data/astronomy/SOURCES.md` and `data/knowledge_base/SOURCES.md`.
+Every dataset and document is real and documented:
+
+- `data/astronomy/SOURCES.md`: NASA Exoplanet Archive tables, Kepler light curves (MAST),
+  LAMOST DR6 spectra, with download scripts, identity checks and acknowledgement texts.
+- `data/knowledge_base/SOURCES.md`: the 13 knowledge-base documents with DOIs / arXiv IDs.
+  The PDFs are **not** stored in git (author versions are for personal use); the script downloads them.
+
+Re-download everything: `download_demo_data.py`, `download_spectra.py`, `download_knowledge_base.py`
+in `backend/scripts/`.
+
+## How the important numbers are computed
+
+- **Catalogue status:** Extracted = all six parameters present and valid · Partial = some are not in the
+  data (never estimated) · Check = a value failed a range/consistency check.
+- **Transit depth:** median flux in the central 80% of the transit vs. the flux just outside it, after a
+  1-day running-median detrend; uncertainty = 1.25 × out-of-transit scatter / √n; SNR = depth / uncertainty.
+- **Data quality:** High if transit SNR ≥ 10, Moderate if ≥ 7.1 (Kepler's detection threshold), else Low.
+- **Match %** (literature search): cosine similarity between question and passage × 100.
+- **AI citation coverage:** statements in an AI answer that carry a citation to a provided source.
+- The app shows **no "AI confidence score"**, since a language model has no calibrated confidence.
+
+## API
+
+Interactive documentation: http://127.0.0.1:8000/docs (all endpoints are under `/api`).
+
+| Method | Path | Purpose |
+|---|---|---|
+| GET | `/api/health` | Backend status |
+| GET / POST / DELETE | `/api/uploads`, `/api/uploads/{id}` | List, upload (form field `file`), delete files |
+| GET | `/api/uploads/{id}/parsed` | Metadata, header, columns, preview, cleaning steps |
+| GET | `/api/uploads/{id}/stars` | Stellar parameters from one file |
+| GET | `/api/catalogue`, `/api/catalogue.csv` | Merged star catalogue (JSON / CSV) |
+| POST | `/api/demo/load` | Add the bundled real Kepler demo files to the uploads |
+| GET / POST | `/api/knowledge/status`, `/api/knowledge/index`, `/api/knowledge/search` | RAG index status, rebuild, search |
+| GET / POST | `/api/assistant/status`, `/api/assistant/ask` | AI status; cited answer with reasoning trace |
+| GET | `/api/visualize/targets`, `/lightcurve`, `/spectrum` | Light-curve and spectrum analysis |
+| GET / POST / DELETE | `/api/reports`, `/api/reports/{id}`, `/api/reports/{id}/files/{name}` | Reports and PDF/CSV/PNG files |
+
+## Tests
+
+```powershell
+cd backend; .venv\Scripts\python.exe -m pytest       # 82 tests (uses real demo data, fake Gemini)
+cd frontend; npm run lint; npm run build             # code check + production build
+```
+
+## Project structure
+
+```
+backend/app/
+  routes/      API endpoints            services/   uploads, catalogue, demo, visualize, reports
+  astronomy/   parsing, extraction, light curves, spectra
+  rag/         documents, chunking, embeddings, ChromaDB store, ranking, service
+  llm/         Gemini client, prompts, grounded assistant
+  reports/     report builder, figures, PDF
+backend/scripts/   data / knowledge-base download and index scripts
+backend/tests/     pytest suite
+frontend/src/      pages (one per step), components, api client
+data/              astronomy data, knowledge base, uploads (local), reports (local)
+docs/              requirements from the project report, demo guide, report update notes
+```
+
+## Security and privacy
+
+- The API key lives only in `.env` (git-ignored) and is never sent to the browser or logged.
+- Uploads are validated and stored under random names inside `data/uploads/`.
+- Only the question, the catalogue rows of the stars asked about and the retrieved passages are sent
+  to Gemini, never whole uploaded files.
+
+## Limitations
+
+- Answers and habitability statements are **preliminary**; verify them in the cited sources.
+- No public spectrum exists for Kepler-186, Kepler-442 or Kepler-1649.
+- Transit depths are measured with a simple model (no limb darkening), so they are usually a little
+  smaller than catalogue values; single-transit planets give low signal-to-noise.
+- No formal accuracy benchmark of the AI answers has been carried out.

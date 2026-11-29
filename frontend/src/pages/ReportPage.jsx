@@ -1,5 +1,6 @@
 import { Loader, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import { createReport, deleteReport, getReport, getVisualizeTargets, listReports, listUploads } from '../api/client'
 import DemoDataButton from '../components/DemoDataButton'
@@ -21,6 +22,17 @@ export default function ReportPage({ step }) {
   const [error, setError] = useState(null)
   const [report, setReport] = useState(null)
   const [history, setHistory] = useState([])
+  const [params, setParams] = useSearchParams() // ?id=<report id> opens a saved report
+  const openId = params.get('id')
+
+  useEffect(() => {
+    if (!openId || report?.id === openId) return
+    const controller = new AbortController()
+    getReport(openId, { signal: controller.signal })
+      .then(setReport)
+      .catch((err) => !controller.signal.aborted && setError(err.message))
+    return () => controller.abort()
+  }, [openId, report?.id])
 
   const refresh = useCallback(async () => {
     try {
@@ -46,7 +58,9 @@ export default function ReportPage({ step }) {
     setBusy(true)
     setError(null)
     try {
-      setReport(await createReport(target, planet, includeAi))
+      const created = await createReport(target, planet, includeAi)
+      setReport(created)
+      setParams({ id: created.id })
       setHistory((await listReports()).reports)
     } catch (err) {
       setError(err.message)
@@ -55,19 +69,16 @@ export default function ReportPage({ step }) {
     }
   }
 
-  const open = async (id) => {
-    try {
-      setReport(await getReport(id))
-    } catch (err) {
-      setError(err.message)
-    }
-  }
+  const open = (id) => setParams({ id })
 
   const remove = async (id) => {
     if (!window.confirm('Delete this report?')) return
     try {
       await deleteReport(id)
-      if (report?.id === id) setReport(null)
+      if (report?.id === id) {
+        setReport(null)
+        setParams({})
+      }
       setHistory((await listReports()).reports)
     } catch (err) {
       setError(err.message)
