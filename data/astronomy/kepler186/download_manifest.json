@@ -1,0 +1,119 @@
+{
+  "downloaded_at": "2026-11-29T13:25:51+00:00",
+  "files": [
+    {
+      "file": "data/astronomy/kepler186/kepler186_planets_pscomppars.csv",
+      "source": "NASA Exoplanet Archive: Planetary Systems Composite Parameters",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+%2A+from+pscomppars+where+hostname+%3D+%27Kepler-186%27&format=csv",
+      "bytes": 68920
+    },
+    {
+      "file": "data/astronomy/kepler186/kepler186_koi_cumulative.csv",
+      "source": "NASA Exoplanet Archive: KOI Cumulative table",
+      "url": "https://exoplanetarchive.ipac.caltech.edu/TAP/sync?query=select+%2A+from+cumulative+where+kepid+%3D+8120608&format=csv",
+      "bytes": 8388
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2009166043257_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2009166043257_llc.fits",
+      "bytes": 192960
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2009259160929_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2009259160929_llc.fits",
+      "bytes": 466560
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2009350155506_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2009350155506_llc.fits",
+      "bytes": 466560
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2010078095331_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2010078095331_llc.fits",
+      "bytes": 469440
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2010174085026_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2010174085026_llc.fits",
+      "bytes": 492480
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2010265121752_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2010265121752_llc.fits",
+      "bytes": 469440
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2010355172524_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2010355172524_llc.fits",
+      "bytes": 466560
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2011073133259_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2011073133259_llc.fits",
+      "bytes": 357120
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2011177032512_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2011177032512_llc.fits",
+      "bytes": 506880
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2011271113734_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2011271113734_llc.fits",
+      "bytes": 486720
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2012004120508_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2012004120508_llc.fits",
+      "bytes": 506880
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2012088054726_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2012088054726_llc.fits",
+      "bytes": 434880
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2012179063303_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2012179063303_llc.fits",
+      "bytes": 472320
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2012277125453_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2012277125453_llc.fits",
+      "bytes": 506880
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2013011073258_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2013011073258_llc.fits",
+      "bytes": 506880
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2013098041711_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2013098041711_llc.fits",
+      "bytes": 449280
+    },
+    {
+      "file": "data/astronomy/kepler186/lightcurves/kplr008120608-2013131215648_llc.fits",
+      "source": "MAST: Kepler mission long-cadence light curve",
+      "url": "https://archive.stsci.edu/missions/kepler/lightcurves/0081/008120608/kplr008120608-2013131215648_llc.fits",
+      "bytes": 187200
+    }
+  ]
+}

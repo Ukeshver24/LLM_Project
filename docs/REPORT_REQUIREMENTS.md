@@ -107,3 +107,17 @@ Values in the report screenshots must **not** be hard-coded. Points to verify:
 
 After the app is finished, the report's screenshots and quoted numbers should be
 replaced with real screenshots and real values from this app.
+
+### Real values from the downloaded archive data (2026-11-29)
+
+| Quantity | Report screenshot | Real archive value | Source file |
+|---|---|---|---|
+| RA / Dec (J2000) | 19h 54m 36.6s / +43° 57′ 18.0″ | 19h54m36.66s / +43d57m17.96s ✅ | pscomppars |
+| Spectral type | M1V | M1 ✅ | pscomppars `st_spectype` |
+| Teff | 3788 K | 3788 K (composite); 3755 K (FITS header `TEFF`, f row); 3751 K (KOI) | several |
+| Apparent magnitude | 12.47 | **Kepler mag 14.625**, V = 15.138 ❌ | pscomppars / FITS `KEPMAG` |
+| Kepler-186f period | 129.9 d | 129.9441 d ✅ | pscomppars `pl_orbper` |
+| Kepler-186f transit depth | 0.05 % | 0.0467 % (pscomppars) / 500 ppm = 0.050 % (KOI) ✅ | `pl_trandep`, `koi_depth` |
+| Kepler-186f transit duration | (plot shows ~20 days) | **5.6 hours** ❌ | `pl_trandur`, `koi_duration` |
+| Kepler-186f SNR | 18.4 | KOI model SNR 13.1 | `koi_model_snr` |
+| "5 candidate objects" | KOI-571, Star-C302, … | 5 = the five **planets** b, c, d, e, f (KOI-571.01–.05), all CONFIRMED | KOI cumulative |

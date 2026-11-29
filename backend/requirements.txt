@@ -9,6 +9,11 @@ pydantic==2.14.4
 pydantic-settings==2.16.3
 python-multipart==0.0.34   # needed for file uploads (Phase 4)
 
+# ---- Astronomy data (Phase 5) ----
+astropy==8.0.3
+pandas==3.1.1
+numpy==2.4.6
+
 # ---- Testing ----
 pytest==9.2.0
-httpx==0.29.0              # used by FastAPI's TestClient
+httpx==0.29.0              # used by FastAPI's TestClient and scripts/download_demo_data.py

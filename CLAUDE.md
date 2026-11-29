@@ -122,7 +122,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 2 | Backend setup (FastAPI) | ✅ Done (2026-11-29) |
 | 3 | Frontend setup (React, Vite, Tailwind) | ✅ Done (2026-11-29) |
 | 4 | Dataset upload & validation | ✅ Done (2026-11-29) |
-| 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ☐ |
+| 5 | FITS parsing (Astropy) & CSV processing (Pandas) | 🔨 Data downloaded; parser next |
 | 6 | Stellar parameter extraction & catalogue table | ☐ |
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ☐ |
 | 8 | LLM connection & grounded Q&A with citations | ☐ |
@@ -183,6 +183,17 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Tests: pytest 17/17 (12 new in `tests/test_uploads.py`, using a temp upload dir);
   lint clean; build OK; e2e through Vite proxy: FITS 201, CSV 201, fake FITS 400, .exe 400,
   list + delete OK, uploads folder left clean.
+- **2026-11-29**: User approved downloading real data. Installed astropy 8.0.3, pandas 3.1.1,
+  numpy 2.4.6 (pinned in requirements.txt; `pip check` clean). Script
+  `backend/scripts/download_demo_data.py` (TAP `select *`, since guessing column names failed:
+  `st_refname`/`pl_refname` don't exist in pscomppars) downloaded into
+  `data/astronomy/kepler186/`: planets CSV (5×703), KOI CSV (5×153; it has `#` comment lines,
+  so read with `comment="#"`), 17 Kepler LLC FITS Q1–Q17 (~7.4 MB, committed to git; public NASA
+  data), `download_manifest.json`. Verified all with astropy/pandas. FITS: HDUs PRIMARY,
+  LIGHTCURVE (TIME [BJD-2454833], PDCSAP_FLUX, SAP_FLUX, SAP_QUALITY…), APERTURE; header has
+  OBJECT='KIC 8120608', KEPLERID, RA_OBJ, DEC_OBJ, TEFF=3755, LOGG, RADIUS, KEPMAG=14.625.
+  Real values table added to docs/REPORT_REQUIREMENTS.md. Sources in data/astronomy/SOURCES.md.
+  Created local `.vscode/settings.json` (git-ignored) pointing VS Code at `backend/.venv`.
 
 ## 9. Decisions
 
@@ -206,10 +217,7 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 5: Parsing & preprocessing.** Needs the user's OK to download real Kepler-186 data
-(NASA Exoplanet Archive table as CSV; a Kepler light-curve FITS from MAST), recorded in
-`data/astronomy/SOURCES.md`. Install astropy (+ pandas, numpy; astroquery if used for
-downloads). Backend: parse an uploaded file by id → FITS: list HDUs, header keywords
+**Phase 5 (rest): parser.** Data is downloaded (see progress log). Backend: parse an uploaded file by id → FITS: list HDUs, header keywords
 (OBJECT, RA_OBJ, DEC_OBJ, TEFF, KEPMAG…), table columns/rows; CSV/TSV/TXT: pandas read
 with comment lines `#`, delimiter detection; cleaning (drop empty rows, NaN/inf handling,
 numeric conversion) with a summary of what changed. Frontend Step 2 page (minimal): pick an
