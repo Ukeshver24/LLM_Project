@@ -1,0 +1,71 @@
+{
+  "downloaded_at": "2026-11-29T14:53:09+00:00",
+  "source": "LAMOST DR6 LRS via GAVO Data Center (dc.g-vo.org)",
+  "files": [
+    {
+      "file": "data/astronomy/spectra/Kepler-90_lamost_dr6_249214075.fits",
+      "star": "Kepler-90",
+      "kic": 11442793,
+      "obsid": 249214075,
+      "url": "http://dc.g-vo.org/lamost6/q/sdl_lrs/static/4075/249214075.fits",
+      "snr": 82.4,
+      "separation_arcsec": 0.18,
+      "lamost_subclass": "G2",
+      "identity_check": "header names KIC 11442793 (TCOMMENT=kplr011442793)",
+      "bytes": 92160
+    },
+    {
+      "file": "data/astronomy/spectra/Kepler-10_lamost_dr6_249215152.fits",
+      "star": "Kepler-10",
+      "kic": 11904151,
+      "obsid": 249215152,
+      "url": "http://dc.g-vo.org/lamost6/q/sdl_lrs/static/5152/249215152.fits",
+      "snr": 366.2,
+      "separation_arcsec": 0.7,
+      "lamost_subclass": "G3",
+      "identity_check": "position match only (0.70\"); header TCOMMENT='<offset,10.96,  285.679417000,   50.241306000,'",
+      "bytes": 92160
+    },
+    {
+      "file": "data/astronomy/spectra/Kepler-22_lamost_dr6_249206005.fits",
+      "star": "Kepler-22",
+      "kic": 10593626,
+      "obsid": 249206005,
+      "url": "http://dc.g-vo.org/lamost6/q/sdl_lrs/static/6005/249206005.fits",
+      "snr": 134.0,
+      "separation_arcsec": 1.38,
+      "lamost_subclass": "F9",
+      "identity_check": "header names KIC 10593626 (TCOMMENT=kplr010593626)",
+      "bytes": 92160
+    },
+    {
+      "file": "data/astronomy/spectra/Kepler-452_lamost_dr6_247708059.fits",
+      "star": "Kepler-452",
+      "kic": 8311864,
+      "obsid": 247708059,
+      "url": "http://dc.g-vo.org/lamost6/q/sdl_lrs/static/8059/247708059.fits",
+      "snr": 82.3,
+      "separation_arcsec": 0.24,
+      "lamost_subclass": "F9",
+      "identity_check": "header names KIC 8311864 (TCOMMENT=kplr008311864)",
+      "bytes": 92160
+    },
+    {
+      "file": "data/astronomy/spectra/Kepler-62_lamost_dr6_572012020.fits",
+      "star": "Kepler-62",
+      "kic": 9002278,
+      "obsid": 572012020,
+      "url": "http://dc.g-vo.org/lamost6/q/sdl_lrs/static/2020/572012020.fits",
+      "snr": 91.9,
+      "separation_arcsec": 0.61,
+      "lamost_subclass": "K3",
+      "identity_check": "position match only (0.61\"); header TCOMMENT='14368710050640010'",
+      "bytes": 92160
+    }
+  ],
+  "none_found": [
+    "Kepler-1649",
+    "Kepler-186",
+    "Kepler-442"
+  ]
+}
