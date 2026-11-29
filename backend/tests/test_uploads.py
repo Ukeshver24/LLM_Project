@@ -1,6 +1,5 @@
 """Tests for file upload and validation (Phase 4)."""
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.config import get_settings
@@ -22,17 +21,6 @@ def make_fits_bytes() -> bytes:
 
 
 CSV_BYTES = b"# comment line\nobject_id,ra,dec\nA,1.0,2.0\n"
-
-
-@pytest.fixture(autouse=True)
-def temp_upload_dir(tmp_path):
-    """Send all uploads in these tests to a temporary folder."""
-    settings = get_settings()
-    old = (settings.upload_dir, settings.max_upload_mb)
-    settings.upload_dir = tmp_path
-    yield tmp_path
-    settings.upload_dir, settings.max_upload_mb = old
-
 
 def post(name: str, content: bytes):
     return client.post("/api/uploads", files={"file": (name, content)})

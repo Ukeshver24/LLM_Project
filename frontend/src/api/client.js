@@ -50,6 +50,8 @@ export async function apiRequest(method, path, { signal, timeoutMs = 8000 } = {}
 export const getHealth = (options) => apiRequest('GET', '/health', options)
 export const listUploads = (options) => apiRequest('GET', '/uploads', options)
 export const deleteUpload = (id) => apiRequest('DELETE', `/uploads/${id}`)
+export const getParsed = (id, options) =>
+  apiRequest('GET', `/uploads/${id}/parsed`, { timeoutMs: 60000, ...options })
 
 // Upload one file. Uses XMLHttpRequest because fetch() cannot report upload progress.
 export function uploadFile(file, onProgress) {

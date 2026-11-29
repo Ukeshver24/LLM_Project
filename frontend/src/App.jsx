@@ -5,11 +5,13 @@ import { STEPS } from './config/steps'
 import HomePage from './pages/HomePage'
 import IngestionPage from './pages/IngestionPage'
 import NotFoundPage from './pages/NotFoundPage'
+import ParsingPage from './pages/ParsingPage'
 import StepPlaceholderPage from './pages/StepPlaceholderPage'
 
 // Steps that already have a real page. All others show a placeholder.
 const STEP_PAGES = {
   '/ingestion': IngestionPage,
+  '/parsing': ParsingPage,
 }
 
 export default function App() {

@@ -122,7 +122,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 | 2 | Backend setup (FastAPI) | ✅ Done (2026-11-29) |
 | 3 | Frontend setup (React, Vite, Tailwind) | ✅ Done (2026-11-29) |
 | 4 | Dataset upload & validation | ✅ Done (2026-11-29) |
-| 5 | FITS parsing (Astropy) & CSV processing (Pandas) | 🔨 Data downloaded; parser next |
+| 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ✅ Done (2026-11-29) |
 | 6 | Stellar parameter extraction & catalogue table | ☐ |
 | 7 | RAG pipeline (extract, chunk, embed, ChromaDB, retrieve) | ☐ |
 | 8 | LLM connection & grounded Q&A with citations | ☐ |
@@ -194,6 +194,29 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   OBJECT='KIC 8120608', KEPLERID, RA_OBJ, DEC_OBJ, TEFF=3755, LOGG, RADIUS, KEPMAG=14.625.
   Real values table added to docs/REPORT_REQUIREMENTS.md. Sources in data/astronomy/SOURCES.md.
   Created local `.vscode/settings.json` (git-ignored) pointing VS Code at `backend/.venv`.
+- **2026-11-29**: User asked for **more data**. Added 7 comparison systems in
+  `data/astronomy/kepler_systems/` (Kepler-452, -22, -62, -442, -90, -10, -1649 + 186): planets
+  CSV (26 rows; **Kepler-90's hostname is `KOI-351`**), KOI CSV (24), one LC quarter per star that
+  contains a verified transit of its longest-period confirmed planet (mid-time in manifest).
+  Kepler-1649 c transits last ~1 h, so only ~2 long-cadence points in transit (documented).
+  `st_spectype` is empty in the archive for Kepler-10/-1649/-442/KOI-351: show as missing.
+  User then said: do Phases 5–6, **ask before Phase 7**.
+- **2026-11-29**: **Phase 5 done.** `app/astronomy/parsing.py`: `parse_file(path, kind)` →
+  `ParsedDataset` (data_type light_curve|table|image|header_only, cleaned DataFrame, metadata
+  from header keywords, primary header cards, HDU list, units, cleaning steps, time/flux columns);
+  `summarize()` → JSON. Text tables: skip leading `#`/blank lines, **read all as str**, sep by
+  extension (.txt sniff → whitespace fallback), reject rows with more values than headers (pandas
+  would silently build an index). `clean_table`: trim text, ""→NaN, detect number columns but
+  **keep codes as text** (leading zeros or >15 digits, e.g. `koi_quarters`), inf→NaN, drop empty
+  columns/rows, drop duplicates. `clean_light_curve`: drop non-finite TIME/flux, drop non-zero
+  QUALITY/SAP_QUALITY, add `FLUX_NORM` = flux/median, sort by time. Endpoint
+  `GET /api/uploads/{id}/parsed?preview_rows=20` (422 on ParseError). Tests: `tests/conftest.py`
+  (client, autouse temp upload dir, `upload` helper), `tests/test_parsing.py` uses real demo files;
+  26/26 pass. Frontend `/parsing` = `ParsingPage`: file dropdown (`?file=id`, defaults to newest),
+  4 stats, File details, Cleaning steps, searchable Columns + Preview (max 12 cols), FITS
+  header in `<details>`. New: `FileSelect`, `Stat`, `useUploads`, `formatValue`.
+  E2E: Kepler-186 Q13 LC 4421→3933 rows (78 no time, 100 no flux, 310 flagged); systems planets
+  CSV 26 rows, 173 empty columns removed (530 left).
 
 ## 9. Decisions
 
@@ -217,11 +240,11 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 5 (rest): parser.** Data is downloaded (see progress log). Backend: parse an uploaded file by id → FITS: list HDUs, header keywords
-(OBJECT, RA_OBJ, DEC_OBJ, TEFF, KEPMAG…), table columns/rows; CSV/TSV/TXT: pandas read
-with comment lines `#`, delimiter detection; cleaning (drop empty rows, NaN/inf handling,
-numeric conversion) with a summary of what changed. Frontend Step 2 page (minimal): pick an
-uploaded file → see header/metadata, column list, preview rows, cleaning summary. Tests.
+**Phase 6: Stellar parameter extraction & catalogue.** Map columns by aliases to Object ID,
+RA, Dec (deg + sexagesimal J2000), apparent magnitude (+ band), spectral type, Teff; one row
+per star (group planet tables by host; KOI by kepid; FITS light curve → one star from header).
+Validate ranges; status Extracted / Partial / Check with notes. Never invent missing values.
+Then **stop and ask the user about Phase 7 papers.**
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
 - Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`

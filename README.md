@@ -6,8 +6,14 @@ Upload astronomy data (FITS, CSV, catalogues), extract stellar parameters, explo
 light curves and spectra, ask questions answered from real research papers (RAG),
 and export PDF/CSV reports. Demonstration dataset: **the Kepler-186 stellar system**.
 
-> 🚧 **Status:** Phase 4 done: upload and validate FITS / CSV / TSV / TXT files (Step 1 page).
-> Parsing with Astropy and Pandas comes next.
+> 🚧 **Status:** Phase 5 done: upload and validate files (Step 1), read and clean FITS light
+> curves and catalogue tables (Step 2). Stellar parameter extraction comes next.
+
+## Demo data
+
+Real NASA data for Kepler-186 (main demo) and 7 comparison systems is in `data/astronomy/`
+(sources: `data/astronomy/SOURCES.md`). Upload any of those files on the **Data Ingestion** page.
+To re-download: `backend\.venv\Scripts\python.exe backend\scripts\download_demo_data.py`
 > See [CLAUDE.md](CLAUDE.md) for detailed progress.
 
 ## Features (planned)
@@ -95,6 +101,7 @@ Open http://localhost:5173. The home page shows whether the backend is reachable
 | GET | `/api/uploads` | List uploaded files, size limit and allowed types |
 | POST | `/api/uploads` | Upload one file (form field `file`) |
 | DELETE | `/api/uploads/{id}` | Delete an uploaded file |
+| GET | `/api/uploads/{id}/parsed` | Read + clean a file: metadata, header, columns, preview, cleaning steps |
 
 Uploads are checked for type (`.fits .fit .fts .csv .tsv .txt`), size (`MAX_UPLOAD_MB`, default 50)
 and content (FITS signature / readable text), then saved in `data/uploads/`.
