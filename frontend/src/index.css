@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* AstroMind colour palette (dark theme from the project report) */
+@theme {
+  --color-space-950: #070b16;
+  --color-space-900: #0c1222;
+  --color-space-800: #131b2e;
+  --color-space-700: #1c2740;
+  --color-space-600: #2a3754;
+  --color-accent-400: #6ea8ff;
+  --color-accent-500: #3b82f6;
+  --color-accent-600: #2563eb;
+  --font-mono: ui-monospace, "Cascadia Code", "Consolas", monospace;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-space-950 text-slate-200 antialiased;
+  font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+}

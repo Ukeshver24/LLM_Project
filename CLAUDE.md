@@ -116,7 +116,7 @@ Embeddings use Sentence Transformers locally, so RAG indexing needs no API key.
 |---|---|---|
 | 1 | Project initialization & folder structure | ✅ Done (2026-11-29) |
 | 2 | Backend setup (FastAPI) | ✅ Done (2026-11-29) |
-| 3 | Frontend setup (React, Vite, Tailwind) | ☐ |
+| 3 | Frontend setup (React, Vite, Tailwind) | ✅ Done (2026-11-29) |
 | 4 | Dataset upload & validation | ☐ |
 | 5 | FITS parsing (Astropy) & CSV processing (Pandas) | ☐ |
 | 6 | Stellar parameter extraction & catalogue table | ☐ |
@@ -151,6 +151,19 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Harmless for now; check it before upgrading.
   Note: PowerShell 5.1 `Invoke-RestMethod` shows the en dash in the app name as `â`;
   that's a display issue in PowerShell, not a bug in the API.
+- **2026-11-29**: **Phase 3 done.** Scaffolded with create-vite 9.4.0 (React template).
+  Versions: react 19.3.1, vite 8.4.0, @vitejs/plugin-react 6.3.0, tailwindcss +
+  @tailwindcss/vite 4.3.5, react-router **8.5.3** (declarative mode: BrowserRouter/Routes/
+  Route/NavLink imported from `react-router`), lucide-react 1.84.0, oxlint 1.95.0.
+  `vite.config.js`: Tailwind plugin, port 5173 strictPort, proxy `/api` → 127.0.0.1:8000.
+  Dark theme colours in `src/index.css` (`@theme` space-*/accent-*). Sidebar with the 7 report
+  modules (`src/config/steps.js`), user name from optional `VITE_USER_NAME`, date.
+  Home page: live backend status (`useBackendHealth` polls `/api/health` every 15 s) +
+  workflow cards. Step routes render `StepPlaceholderPage` until their phase is built.
+  Removed Vite demo files (App.css, assets/, public/icons.svg).
+  Tests: `npm run lint` clean, `npm run build` OK; live: `/` 200, `/visualize` 200,
+  `/api/health` via proxy 200; backend stopped → proxy 502 → UI shows "Cannot reach the
+  backend". Health shows `llm_configured: false` because `LLM_MODEL` is empty (set in Phase 8).
 
 ## 9. Decisions
 
@@ -174,12 +187,17 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
 
 ## 10. Next task
 
-**Phase 3: Frontend setup.** Scaffold React + Vite in `frontend/` (remove the `.gitkeep`
-there first: Vite wants an empty folder), add Tailwind CSS, set up a Vite dev proxy
-from `/api` to `http://127.0.0.1:8000`, build a basic layout with a navigation for the
-7 stages, and show the backend health status on the home page. Test it with
-`npm run build` and a live check.
+**Phase 4: Dataset upload & validation.** Backend: `POST /api/upload` (multipart) that
+checks extension (.fits/.fit/.fts/.csv/.tsv/.txt catalogues), size limit (`MAX_UPLOAD_MB`),
+FITS magic bytes ("SIMPLE  =") / readable text for CSV, safe file names (no path tricks),
+saves to `data/uploads/`, and returns an id + log entries; `GET /api/uploads` lists files.
+Frontend Step 1 page per report Fig 7.1: drag & drop + browse + Upload button, progress %,
+"System Logs & Parsing Status" panel with timestamped INFO/SUCCESS/ERROR lines.
+pytest tests for valid/invalid uploads. Real Kepler-186 data comes in Phase 5.
 
 How to run things (Claude can run them directly; the user allowed autonomous work):
-- Tests: `cd backend; .venv\Scripts\python.exe -m pytest`
-- Server: `cd backend; .venv\Scripts\python.exe -m uvicorn app.main:app --reload`
+- Backend tests: `cd backend; .venv\Scripts\python.exe -m pytest`
+- Backend server: `cd backend; .venv\Scripts\python.exe -m uvicorn app.main:app --reload`
+- Frontend: `cd frontend; npm run dev` (lint: `npm run lint`, build: `npm run build`)
+- PowerShell tip: don't pass multi-line Python with quotes via `-c`; write a script file
+  in the scratchpad instead (quoting breaks).
