@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 from astropy.io import fits
 
@@ -59,6 +60,22 @@ def _name_for_kic(kic: int | None) -> str | None:
     return names.iloc[0].rsplit(" ", 1)[0] if len(names) else None
 
 
+MATCH_ARCSEC = 3.0
+
+
+def _kic_near(ra, dec) -> int | None:
+    """KIC id of a known demo star within MATCH_ARCSEC of (ra, dec) in degrees, if any."""
+    koi = _koi()
+    if koi.empty or not isinstance(ra, (int, float)) or not isinstance(dec, (int, float)):
+        return None
+    stars = koi.groupby("kepid")[["ra", "dec"]].first()
+    # small-angle separation in arcseconds
+    d_ra = (stars.ra - ra) * np.cos(np.radians(dec))
+    sep = np.hypot(d_ra, stars.dec - dec) * 3600
+    best = sep.idxmin()
+    return int(best) if sep[best] <= MATCH_ARCSEC else None
+
+
 def _quarter_label(path: Path) -> str:
     q = fits.getheader(path).get("QUARTER")
     return f"Kepler Q{q}" if q is not None else path.name
@@ -96,8 +113,12 @@ def _classify_upload(record) -> tuple[str | None, str | None, int | None]:
                 tcomment = str(h0.get("TCOMMENT", ""))
                 kic = h0.get("KEPLERID") or (int(tcomment[4:]) if tcomment.startswith("kplr") and tcomment[4:].isdigit() else None)
                 obj = h0.get("OBJECT") or h0.get("DESIG")
+                ra = h0.get("RA_OBJ", h0.get("RA"))
+                dec = h0.get("DEC_OBJ", h0.get("DEC"))
         except (OSError, ValueError):
             return None, None, None
+        if kic is None:
+            kic = _kic_near(ra, dec)  # e.g. LAMOST spectra whose header has no Kepler id
         name = _name_for_kic(kic) or (str(obj).strip() if obj else None) or record.original_name
         if "LIGHTCURVE" in names:
             return "light_curve", name, kic

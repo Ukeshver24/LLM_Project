@@ -354,6 +354,16 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   walkthrough with expected numbers + likely questions + troubleshooting) and
   `docs/REPORT_UPDATE_NOTES.md` (what to correct in the user's written report: screenshot values,
   tech differences, knowledge base, evaluation, acknowledgements).
+- **2026-11-30**: User asked why photos can't be uploaded (only .fits/.fit/.fts/.csv/.tsv/.txt are allowed;
+  explained in Tanglish; no photo support added) and asked for files to upload. Created
+  `C:\Users\Ukeshver L\Desktop\AstroMind_Upload_Files\` (outside the repo): 1_Catalogues_CSV (3 real
+  NASA tables + `simple_star_list_8_stars.csv`, a 6-column subset of the real pscomppars table),
+  2_Light_Curves_FITS (6 real Kepler LCs with readable names), 3_Spectra_FITS (5 LAMOST spectra),
+  `README_TANGLISH.txt`. All 15 test-uploaded (temp dir): 15/15 OK. That test found 2 bugs, fixed:
+  (1) uploaded LAMOST spectra without a kplr id (Kepler-62, Kepler-10) became separate "LAMOST J…"
+  targets → `visualize._kic_near()` matches uploads to known stars within 3″ using KOI ra/dec;
+  (2) Step 2 labelled LAMOST spectra "Image" → `parsing` now returns data_type `spectrum` (points +
+  wavelength range). Tests +2 → **84/84**. Note: servers started in an earlier session had stopped.
 
 ## 9. Decisions
 

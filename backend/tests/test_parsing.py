@@ -106,6 +106,15 @@ def test_fits_image(client, upload):
     assert meta["Image size"] == "4 × 6"
 
 
+def test_lamost_spectrum_is_recognised(client, upload):
+    path = SYSTEMS_DIR.parent / "spectra" / "Kepler-452_lamost_dr6_247708059.fits"
+    data = parsed(client, upload(path.name, path=path))
+    assert data["data_type"] == "spectrum"
+    meta = {m["label"]: m["value"] for m in data["metadata"]}
+    assert meta["Spectrum points"] == 3909
+    assert meta["Wavelength range (Å)"] == "3700 – 9099"
+
+
 def test_broken_csv_gives_clear_error(client, upload):
     # every row has too many values (pandas would silently make an index of them)
     r = client.get(f"/api/uploads/{upload('bad1.csv', b'a,b' + bytes([10]) + b'1,2,3,4' + bytes([10]))}/parsed")

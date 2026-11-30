@@ -105,6 +105,15 @@ def test_uploaded_light_curve_and_spectrum_join_their_star(client, upload):
     assert data["points"] == 59401
 
 
+def test_spectrum_without_kepler_id_is_matched_by_position(client, upload):
+    # Kepler-62's LAMOST header has no "kplr" id; it must still join Kepler-62 (0.6" away)
+    sp = DEMO_DIR / "spectra" / "Kepler-62_lamost_dr6_572012020.fits"
+    upload("Kepler-62_spectrum_LAMOST.fits", path=sp)
+    t = {x["name"]: x for x in client.get("/api/visualize/targets").json()["targets"]}
+    assert [s["label"] for s in t["Kepler-62"]["spectra"]][-1] == "Uploaded: Kepler-62_spectrum_LAMOST.fits"
+    assert not any(name.startswith("LAMOST J") for name in t)
+
+
 def test_demo_file_uploaded_again_is_not_listed_twice(client):
     client.post("/api/demo/load")  # uploads Kepler-186 Q3, which is also a demo light curve
     t = {x["name"]: x for x in client.get("/api/visualize/targets").json()["targets"]}

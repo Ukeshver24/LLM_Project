@@ -15,6 +15,7 @@ const DATA_TYPE_LABEL = {
   light_curve: 'Light curve',
   table: 'Table',
   image: 'Image',
+  spectrum: 'Spectrum',
   header_only: 'Header only',
 }
 

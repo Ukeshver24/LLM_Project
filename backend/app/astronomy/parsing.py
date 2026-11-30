@@ -278,6 +278,11 @@ def _table_hdu_to_frame(hdu) -> tuple[pd.DataFrame, dict[str, str]]:
     return df, units
 
 
+def _is_lamost_spectrum(header: fits.Header, data) -> bool:
+    return (str(header.get("TELESCOP", "")).upper() == "LAMOST" and data is not None
+            and data.ndim == 2 and data.shape[0] >= 3)
+
+
 def read_fits(path: Path) -> ParsedDataset:
     try:
         hdul = fits.open(path, memmap=False)
@@ -326,6 +331,14 @@ def read_fits(path: Path) -> ParsedDataset:
             else:
                 ds.data_type = "table"
                 ds.table, ds.cleaning = clean_table(df)
+        elif image_hdu is not None and _is_lamost_spectrum(primary, image_hdu[1].data):
+            # LAMOST stores a 1-D spectrum as rows: flux, inverse variance, wavelength, masks
+            data = image_hdu[1].data
+            ds.data_type = "spectrum"
+            ds.metadata["Spectrum points"] = int(data.shape[1])
+            ds.metadata["Wavelength range (Å)"] = f"{float(data[2].min()):.0f} – {float(data[2].max()):.0f}"
+            ds.cleaning = [CleaningStep("No table to clean",
+                                        "This is a stellar spectrum; view it on the Visualize Data page.")]
         elif image_hdu is not None:
             ds.data_type = "image"
             ds.metadata["Image size"] = " × ".join(str(n) for n in image_hdu[1].data.shape)
