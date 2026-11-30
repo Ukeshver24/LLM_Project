@@ -36,10 +36,21 @@ export default function AnswerText({ text, onCite }) {
 
 function Inline({ text, onCite }) {
   // split into **bold**, [n]/[Data] citations and normal text
-  const parts = text.split(/(\*\*[^*]+\*\*|\[(?:\d+|Data)\])/g).filter(Boolean)
+  const parts = text.split(/(\*\*[^*]+\*\*|\[(?:\d+|Data|General)\])/g).filter(Boolean)
   return parts.map((part, i) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return <strong key={i} className="font-semibold text-white">{part.slice(2, -2)}</strong>
+    }
+    if (part === '[General]') {
+      return (
+        <span
+          key={i}
+          title="From the AI's general knowledge, not from your data or the papers"
+          className="mx-0.5 rounded bg-amber-500/15 px-1 align-baseline text-[11px] font-semibold text-amber-300"
+        >
+          General
+        </span>
+      )
     }
     const cite = part.match(/^\[(\d+|Data)\]$/)
     if (cite) {

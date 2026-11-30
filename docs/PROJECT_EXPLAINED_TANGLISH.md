@@ -89,8 +89,12 @@ Simple-aa:
 | Problem | Maranthu ponaa guess pannuvom (poi) | Book-la irukradhu mattum dhaan correct-aa ezhudhuvom |
 | AI-la | **Normal chatbot** | **RAG (unga project)** ✅ |
 
-Unga project-la AI-ku **"open book"** kudukurom: **13 research papers + NASA data**. Adhula
-irukradha mattum vechu answer pannanum, **memory-la irundhu edhuvum solla koodadhu**.
+Unga project-la AI-ku **"open book"** kudukurom: **13 research papers + NASA data**.
+- Book-la (papers / data) irundha → adha vechu answer, **source-oda**: **[1]**, **[Data]**
+- Book-la illana (example: "black hole-na enna?") → Gemini **thannoda general knowledge**-la
+  answer sollum, aana **[General]** nu label podum. Adhanaala edhu source-la irundhu, edhu
+  AI-oda general knowledge nu **clear-aa theriyum**.
+- **Edha ketaalum answer varum**; Kepler mattum illa, ellaa astronomy topics-um.
 
 ### Embeddings-na enna? 🔢
 Computer-ku words puriyaadhu, **numbers** mattum dhaan puriyum.
@@ -148,19 +152,34 @@ Kepler-186 = M1 star, 3788 K; planet f = 129.9 days orbit, Earth-oda 0.3× velic
 **③ Literature search:** question → numbers → ChromaDB → best 5 paragraphs
 (best: Quintana et al. 2014, page 4, 81%) → **[1] [2] [3]…**
 
-**④ Generate:** Gemini-ku strict rules:
-- Indha data + paragraphs **mattum** use pannu
-- Ovvoru fact-kum **[1] / [Data]** podu
-- Theriyalana **"not in the sources"** nu sollu
+**④ Generate:** Gemini-ku rules:
+- **First** indha data + paragraphs use pannu, ovvoru fact-kum **[1] / [Data]** podu
+- Sources-la illaadha vishayatha general knowledge-la sollu, **[General]** label-oda
+- **Fake citation podakoodadhu**, numbers invent panna koodadhu
 - Habitability-a **"preliminary"** nu sollu
 
 **⑤ Check citations:** AI potta [7] maadhiri illaadha source irundha → **remove + warning**
 
 **Result (~3 seconds):** answer + clickable [1] chips + reasoning trace ✅
 
+### Chip colours (answer-la)
+| Chip | Meaning |
+|---|---|
+| 🔵 **[1] [2]…** | Research paper-la irundhu (click panna paper + page kaatum) |
+| 🟢 **Data** | Neenga upload panna data-la irundhu |
+| 🟡 **General** | AI-oda general knowledge (papers / data-la illa) |
+
+### Basic questions-um work aagum
+| Question | Answer |
+|---|---|
+| What is a black hole? | Gravity romba strong, light kooda escape aagaadhu… **[General]** |
+| What is the temperature of the Sun? | 5772 K **[General]** |
+| How many planets does Kepler-62 have? | 5 planets **[1] [Data]** |
+
 ### Honesty test (viva-la kaatunga!) 🧪
 Ketta: *"What is the mass of Kepler-452b measured by radial velocity?"*
-Andha measurement **nijamaave nadakala**. AstroMind solradhu: **"The sources do not contain such a measurement."**
+Andha measurement **nijamaave nadakala**. AstroMind solradhu: **"The mass of Kepler-452b has not been
+measured by radial velocity… estimated ~5 Earth masses [1]"**, source paper-oda.
 → Poi number sollala! Idhu dhaan RAG-oda power 💪
 
 ---
@@ -210,8 +229,8 @@ NASA catalogue value: **500 ppm**. Difference **0.3σ**, adhavadhu **almost same
 ## 10. Strengths & Limitations
 
 ### ✅ Strengths
-- Ovvoru answer-kum **source** (paper + page)
-- **Poi solladhu**: theriyalana "sources-la illa" nu sollum
+- **Edha ketaalum answer**: Kepler, black holes, Sun, galaxies, ellaam
+- Ovvoru answer-kum **source** (paper + page), illana **[General]** label: edhu enga irundhu nu theriyum
 - **Real data** mattum, edhuvum fake illa
 - Ovvoru number-kum **eppadi calculate pannom** nu kaatum
 - 84 tests pass
@@ -238,9 +257,10 @@ NASA catalogue value: **500 ppm**. Difference **0.3σ**, adhavadhu **almost same
 > hallucination and makes every answer traceable to a source."
 
 **Q3. How do you prevent hallucination?**
-> "Four ways: the LLM receives only retrieved passages and catalogue data; it must cite every
-> claim; the backend checks that every citation exists; and it must say 'not in the sources'
-> when the answer is not available."
+> "Four ways: the LLM first receives retrieved passages and catalogue data and must cite them;
+> the backend checks that every citation points to a real source; anything not covered by the
+> sources is clearly labelled [General] so the user knows it comes from the model's general
+> knowledge; and it must never invent measurements."
 
 **Q4. What are embeddings?**
 > "Embeddings are numerical vectors that represent the meaning of text. Similar meanings give
@@ -292,9 +312,10 @@ NASA catalogue value: **500 ppm**. Difference **0.3σ**, adhavadhu **almost same
 
 > **"AstroMind takes real astronomy data, cleans it, and extracts star parameters. When you ask
 > a question, it searches 13 research papers by meaning using embeddings in ChromaDB, gives the
-> best passages and your data to Gemini, and Gemini answers only from that evidence with a
-> citation on every claim. It also measures planet transits from real Kepler light curves,
-> shows stellar spectra, and exports everything as a PDF report. The key idea is RAG: the AI
-> explains, but every fact comes from a real, checkable source."**
+> best passages and your data to Gemini. Gemini answers any astronomy question, citing the
+> papers and data where they cover it and labelling everything else as general knowledge. It
+> also measures planet transits from real Kepler light curves, shows stellar spectra, and
+> exports everything as a PDF report. The key idea is RAG: the AI explains, and you can always
+> see which facts come from a real, checkable source."**
 
 All the best for your viva! 🚀

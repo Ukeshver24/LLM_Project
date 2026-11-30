@@ -43,8 +43,9 @@ on 2026-11-29 from real data, so expect the same values when you repeat it.
 - Ask: **"Is Kepler-186f in the habitable zone?"** (answer in ~3 s, citations [1], [2], [Data]).
 - Click a citation chip → it highlights the source. Open **"How this answer was made"** (5 steps).
 - Follow-up: **"What is its effective temperature?"** → understands "its" = Kepler-186.
-- Honesty check: **"What is the mass of Kepler-452b measured by radial velocity?"** → it says the
-  sources do not contain such a measurement instead of inventing one.
+- Honesty check: **"What is the mass of Kepler-452b measured by radial velocity?"** → it says no such
+  measurement exists (star too faint) and gives only the paper's ~5 Earth-mass estimate [1].
+- General question: **"What is a black hole?"** → answered from general knowledge, marked **General**.
 
 ### Step 6: Visualize Data
 - Kepler-186, planet **Kepler-186 f**: the transit dip appears after folding all 17 quarters.
@@ -65,7 +66,8 @@ on 2026-11-29 from real data, so expect the same values when you repeat it.
 
 | Question | Short answer |
 |---|---|
-| How do you stop the AI from making things up? | It only receives retrieved passages + catalogue rows, must cite every claim, citations are checked, and it must say "not in the sources" otherwise. |
+| How do you stop the AI from making things up? | It first receives retrieved passages + catalogue rows and must cite them; every citation is checked to exist; anything not in the sources is labelled [General] (the model's general knowledge), and it must never invent measurements. |
+| Can it answer general questions? | Yes, e.g. "What is a black hole?" is answered from general knowledge and marked [General]. |
 | Why not an "AI confidence score"? | Language models have no calibrated confidence; the report uses measurable indicators (SNR, agreement with catalogue, citation coverage), each with its formula. |
 | Where does the data come from? | NASA Exoplanet Archive, MAST (Kepler), LAMOST DR6; see `data/astronomy/SOURCES.md`. |
 | Why is the measured depth a bit smaller than the catalogue? | Simple box measurement vs. NASA's full limb-darkened model, plus 30-minute exposures smoothing the dip. |

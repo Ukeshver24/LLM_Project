@@ -19,9 +19,10 @@ from app.rag.ranking import name_pattern, normalise
 from app.services import catalogue as catalogue_service
 
 MAX_HISTORY_TURNS = 3
-_CITATION = re.compile(r"\[(\d+|Data)\]", re.IGNORECASE)
+_CITATION = re.compile(r"\[(\d+|Data|General)\]", re.IGNORECASE)
 # [1, 2] or [Data, 1] -> [1][2] / [Data][1]
-_CITATION_GROUP = re.compile(r"\[((?:\d+|Data)(?:\s*[,;]\s*(?:\d+|Data))+)\]", re.IGNORECASE)
+_CITATION_GROUP = re.compile(r"\[((?:\d+|Data|General)(?:\s*[,;]\s*(?:\d+|Data|General))+)\]", re.IGNORECASE)
+GENERAL = "General"  # marks a statement from the model's general knowledge (not from the sources)
 _NOT_FOUND_PHRASES = ("not in the available sources", "not in the sources", "do not contain",
                       "does not contain", "not covered", "no information")
 
@@ -121,11 +122,12 @@ def check_citations(text: str, n_passages: int, has_data: bool) -> tuple[str, li
 
     def keep(match: re.Match) -> str:
         label = match.group(1)
-        valid = (label.lower() == "data" and has_data) or (label.isdigit() and 1 <= int(label) <= n_passages)
+        valid = (label.lower() == "general" or (label.lower() == "data" and has_data)
+                 or (label.isdigit() and 1 <= int(label) <= n_passages))
         if not valid:
             problems.append(f"Removed citation [{label}]: no such source was provided.")
             return ""
-        label = "Data" if label.lower() == "data" else label
+        label = {"data": "Data", "general": GENERAL}.get(label.lower(), label)
         if label not in cited:
             cited.append(label)
         return f"[{label}]"
@@ -214,9 +216,17 @@ def answer_question(question: str, history: list[Turn] | None = None,
     if not cited and not says_not_found:
         problems.append("The answer has no citations; treat it with caution.")
     result.answer, result.cited = text, cited
+    sourced = [c for c in cited if c != GENERAL]
+    general_note = (" Some statements come from the AI's general knowledge [General], "
+                    "not from your data or the papers." if GENERAL in cited else "")
     if problems:
-        trace.append(TraceStep("Check citations", " ".join(problems), "warning"))
+        trace.append(TraceStep("Check citations", " ".join(problems) + general_note, "warning"))
+    elif sourced:
+        shown = ", ".join(f"[{c}]" for c in sourced)
+        trace.append(TraceStep("Check citations", f"All citations point to provided sources ({shown})."
+                               + general_note))
     else:
-        shown = ", ".join(f"[{c}]" for c in cited) if cited else "none needed"
-        trace.append(TraceStep("Check citations", f"All citations point to provided sources ({shown})."))
+        trace.append(TraceStep("Check citations", "Answered from the AI's general knowledge [General]; "
+                               "your data and the papers did not cover this question."
+                               if GENERAL in cited else "No citations needed."))
     return result

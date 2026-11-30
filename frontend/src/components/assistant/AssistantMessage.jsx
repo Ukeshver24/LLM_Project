@@ -28,6 +28,13 @@ export default function AssistantMessage({ result }) {
     <div className="space-y-3 rounded-xl border border-space-700 bg-space-900/80 p-4">
       <AnswerText text={result.answer} onCite={handleCite} />
 
+      {result.cited.includes('General') && (
+        <p className="text-xs text-amber-300/80">
+          <span className="font-semibold">General</span> = from the AI's general astronomy knowledge, not from your
+          uploaded data or the research papers. Check important facts in a textbook.
+        </p>
+      )}
+
       {result.cited.includes('Data') && result.catalogue.length > 0 && (
         <div
           ref={(el) => (refs.current.Data = el)}

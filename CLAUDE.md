@@ -364,6 +364,20 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   targets → `visualize._kic_near()` matches uploads to known stars within 3″ using KOI ra/dec;
   (2) Step 2 labelled LAMOST spectra "Image" → `parsing` now returns data_type `spectrum` (points +
   wavelength range). Tests +2 → **84/84**. Note: servers started in an earlier session had stopped.
+- **2026-11-30**: Wrote `docs/PROJECT_EXPLAINED_TANGLISH.md` (full Tanglish explanation for the user)
+  + copy at `Desktop\AstroMind_Project_Explanation_Tanglish.md`.
+- **2026-11-30**: **User decision: the assistant must answer ANY question** ("not only Kepler, ellame
+  theriyanum"); user asked to "train the model": explained no training is needed (Gemini is already
+  trained; the old prompt blocked general knowledge). Cause found by probing: basic questions (black
+  hole, exoplanet, Sun temperature) were refused because the 13 research papers don't cover them.
+  Change: `prompts.py` now = use sources first with [n]/[Data]; otherwise answer from general knowledge
+  marked **[General]**; never refuse; never invent citations/measurements; no greeting unless the user
+  only says hello. `assistant.check_citations` accepts [General] (`GENERAL` constant); trace says when
+  general knowledge was used. Frontend: amber **General** chip + note, footer legend, example
+  "What is a black hole?". Report `citation_coverage` still counts only real source citations.
+  Live probe: all 7 test questions answered (black hole/Sun → [General]; Kepler-186/62 → [Data]/[n]);
+  honesty test still honest (Kepler-452b RV mass "not measured", ~5 M⊕ estimate [1]).
+  Tests +2 → **86/86**. Docs (Tanglish explanation, README, DEMO_GUIDE) updated to the new behaviour.
 
 ## 9. Decisions
 

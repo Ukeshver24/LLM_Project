@@ -11,6 +11,7 @@ const EXAMPLES = [
   'Is Kepler-186f in the habitable zone?',
   'Compare the host stars of Kepler-186 and Kepler-452.',
   'What does the PDCSAP_FLUX column in a Kepler light curve contain?',
+  'What is a black hole?',
 ]
 const STORAGE_KEY = 'astromind-chat'
 
@@ -85,8 +86,8 @@ export default function AssistantPage({ step }) {
         {messages.length === 0 && (
           <Panel>
             <p className="mb-3 text-sm text-slate-400">
-              Ask about your uploaded stars or anything covered by the {checks?.kbReady ? '13 indexed documents' : 'knowledge base'}.
-              Answers cite their sources.
+              Ask anything about astronomy: your uploaded stars, the research papers, or general topics like
+              black holes and the Sun. Answers cite their sources.
             </p>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
@@ -177,8 +178,8 @@ export default function AssistantPage({ step }) {
             </div>
           </div>
           <p className="text-xs text-slate-500">
-            Answers use only your uploaded data and the indexed literature. Statements about habitability are
-            preliminary. Check the cited sources before relying on them.
+            [1] = research paper · Data = your uploaded data · General = the AI's general knowledge.
+            Statements about habitability are preliminary; check important facts in the sources.
           </p>
         </form>
       </div>

@@ -4,7 +4,8 @@
 
 Upload astronomy data (FITS light curves, CSV/TSV/TXT catalogues), clean it, extract a validated
 star catalogue, search real research papers with cited passages (RAG), ask a Gemini-powered
-assistant that answers only from your data and the literature, explore transit light curves and
+assistant that answers any astronomy question (citing your data and the literature where they
+cover it, and labelling other facts as general knowledge), explore transit light curves and
 stellar spectra, and export an insight report as PDF or CSV.
 
 Demonstration dataset: **the Kepler-186 system** (5 planets, incl. the habitable-zone planet
@@ -22,7 +23,7 @@ Kepler-186 f) plus 7 comparison Kepler systems, all real NASA / LAMOST data.
 | 2 | Parsing & Preprocessing | Read FITS headers/HDUs and tables; clean data; every cleaning step is listed |
 | 3 | Parameter Extraction | Star catalogue: Object ID, RA, Dec, magnitude, spectral type, Teff, validation status; CSV export |
 | 4 | Knowledge Retrieval | Semantic search over 13 papers/manuals with citation, page and match % |
-| 5 | LLM Reasoning | Chat answers grounded in your data `[Data]` and literature `[1]…`, with a reasoning trace |
+| 5 | LLM Reasoning | Chat that answers any astronomy question: `[1]…` = paper, `[Data]` = your data, `[General]` = AI general knowledge; reasoning trace |
 | 6 | Visualize Data | Folded transit light curves with a measured depth; LAMOST spectra with absorption lines |
 | 7 | Generate Report | Report with documented metrics, AI narrative, figures, tables, references → PDF / CSV |
 

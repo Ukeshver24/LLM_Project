@@ -70,7 +70,7 @@ def test_answer_uses_catalogue_and_literature(demo, fake_search):
 
     system, messages = llm.calls[0]
     prompt = messages[-1].text
-    assert "ONLY" in system
+    assert "First use the provided sources" in system
     assert "Star Kepler-186" in prompt and "KOI-571" in prompt
     assert "Planet Kepler-186 f" in prompt and "period days 129.9" in prompt
     assert "[1] Quintana et al. 2014" in prompt
@@ -123,6 +123,24 @@ def test_grouped_citations_are_split():
     text, cited, _ = check_citations("A G2 star [Data, 1].", 1, True)
     assert text == "A G2 star [Data][1]."
     assert cited == ["Data", "1"]
+
+
+def test_general_knowledge_label_is_kept():
+    text, cited, problems = check_citations("A black hole traps light [General]. Kepler-186f is in the HZ [1].", 2, False)
+    assert text == "A black hole traps light [General]. Kepler-186f is in the HZ [1]."
+    assert cited == ["General", "1"] and problems == []
+    text, cited, _ = check_citations("Mixed [general, 1].", 1, False)
+    assert text == "Mixed [General][1]." and cited == ["General", "1"]
+
+
+def test_general_question_is_answered_not_refused(fake_search):
+    llm = FakeLLM("A black hole is a region where gravity is so strong that not even light escapes [General].")
+    result = answer_question("What is a black hole?", llm=llm)
+    assert result.cited == ["General"]
+    assert result.trace[-1].status == "ok"
+    assert "general knowledge" in result.trace[-1].detail
+    system = llm.calls[0][0]
+    assert "[General]" in system and "Never refuse" in system
 
 
 def test_uncited_answer_gets_a_warning(fake_search):
