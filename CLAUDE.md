@@ -378,6 +378,14 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   Live probe: all 7 test questions answered (black hole/Sun → [General]; Kepler-186/62 → [Data]/[n]);
   honesty test still honest (Kepler-452b RV mass "not measured", ~5 M⊕ estimate [1]).
   Tests +2 → **86/86**. Docs (Tanglish explanation, README, DEMO_GUIDE) updated to the new behaviour.
+- **2026-11-30**: **User decision: chat shows ONLY a short answer** ("just keta kelvi ku matum ans",
+  no books/sources). Prompt rule 6: answer only what was asked, 1-3 short sentences, no extra
+  background unless asked (the report narrative still asks for its longer format explicitly).
+  Backend unchanged otherwise (still retrieves sources, cites, checks citations; API still returns
+  sources/trace; reports keep references). Frontend `AssistantMessage` now renders only the answer
+  with citation markers stripped; removed sources list, [Data] box, General note, reasoning trace,
+  footer legend. Live: answers 4-39 words. 86/86 tests, lint clean.
+  NOTE for demos: the chat no longer displays citations; citations are visible on Step 4 and in reports.
 
 ## 9. Decisions
 

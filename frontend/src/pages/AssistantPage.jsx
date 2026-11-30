@@ -86,8 +86,7 @@ export default function AssistantPage({ step }) {
         {messages.length === 0 && (
           <Panel>
             <p className="mb-3 text-sm text-slate-400">
-              Ask anything about astronomy: your uploaded stars, the research papers, or general topics like
-              black holes and the Sun. Answers cite their sources.
+              Ask anything about astronomy: your uploaded stars or general topics like black holes and the Sun.
             </p>
             <div className="flex flex-wrap gap-2">
               {EXAMPLES.map((ex) => (
@@ -177,10 +176,6 @@ export default function AssistantPage({ step }) {
               )}
             </div>
           </div>
-          <p className="text-xs text-slate-500">
-            [1] = research paper · Data = your uploaded data · General = the AI's general knowledge.
-            Statements about habitability are preliminary; check important facts in the sources.
-          </p>
         </form>
       </div>
     </>

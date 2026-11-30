@@ -162,12 +162,10 @@ Kepler-186 = M1 star, 3788 K; planet f = 129.9 days orbit, Earth-oda 0.3× velic
 
 **Result (~3 seconds):** answer + clickable [1] chips + reasoning trace ✅
 
-### Chip colours (answer-la)
-| Chip | Meaning |
-|---|---|
-| 🔵 **[1] [2]…** | Research paper-la irundhu (click panna paper + page kaatum) |
-| 🟢 **Data** | Neenga upload panna data-la irundhu |
-| 🟡 **General** | AI-oda general knowledge (papers / data-la illa) |
+### Chat screen-la enna theriyum?
+**Answer mattum**: short-aa, ketta kelvi-ku mattum (1–3 sentences). Sources list, chips edhuvum
+chat-la kaatadhu (user choice). Backend-la sources innum use aagudhu; paper references venum na
+**Step 4 (Knowledge Retrieval)** page-layum **PDF report**-layum irukum.
 
 ### Basic questions-um work aagum
 | Question | Answer |
