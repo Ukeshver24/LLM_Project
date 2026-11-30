@@ -1,13 +1,15 @@
 import { BookOpen, Loader, RefreshCw, Search } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
 
-import { buildKnowledgeIndex, getKnowledgeStatus, searchKnowledge } from '../api/client'
+import { buildKnowledgeIndex, getKnowledgeStatus, getPlanets, searchKnowledge } from '../api/client'
 import PageHeader from '../components/PageHeader'
 import Panel from '../components/Panel'
+import PlanetTable from '../components/knowledge/PlanetTable'
 import SourceCard from '../components/knowledge/SourceCard'
 import { formatDateTime } from '../utils/format'
 
 const EXAMPLES = [
+  'Kepler-186',
   'Is Kepler-186f in the habitable zone?',
   'What does the PDCSAP_FLUX column contain?',
   'How was Kepler-452b validated?',
@@ -18,6 +20,13 @@ export default function KnowledgePage({ step }) {
   const [statusError, setStatusError] = useState(null)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState({ loading: false, results: null, error: null, query: '' })
+  const [planets, setPlanets] = useState(null)
+
+  useEffect(() => {
+    getPlanets()
+      .then((d) => setPlanets(d.planets))
+      .catch(() => setPlanets([]))
+  }, [])
 
   const loadStatus = useCallback(async () => {
     try {
@@ -56,9 +65,9 @@ export default function KnowledgePage({ step }) {
     setSearch({ loading: true, results: null, error: null, query: q })
     try {
       const data = await searchKnowledge(q)
-      setSearch({ loading: false, results: data.results, error: null, query: q })
+      setSearch({ loading: false, results: data.results, data: data.data, error: null, query: q })
     } catch (err) {
-      setSearch({ loading: false, results: null, error: err.message, query: q })
+      setSearch({ loading: false, results: null, data: null, error: err.message, query: q })
     }
   }
 
@@ -160,6 +169,7 @@ export default function KnowledgePage({ step }) {
           </p>
         )}
         {search.error && <p className="text-sm text-rose-400">{search.error}</p>}
+        {search.data?.stars.length > 0 && <FoundInData data={search.data} />}
         {search.results && (
           <section>
             <h2 className="mb-1 text-sm font-semibold text-slate-200">
@@ -176,6 +186,18 @@ export default function KnowledgePage({ step }) {
             </ol>
           </section>
         )}
+
+        <Panel title={`All planets in your data${planets ? ` (${planets.length})` : ''}`}>
+          {planets === null ? (
+            <p className="text-sm text-slate-400">Loading planets…</p>
+          ) : planets.length === 0 ? (
+            <p className="text-sm text-slate-400">
+              No planet table uploaded yet. Load the demo data on Step 1 to see the planets here.
+            </p>
+          ) : (
+            <PlanetTable planets={planets} />
+          )}
+        </Panel>
 
         {status && (
           <Panel>
@@ -199,6 +221,47 @@ export default function KnowledgePage({ step }) {
         )}
       </div>
     </>
+  )
+}
+
+// Facts about the star(s) named in the search, taken from the uploaded NASA data.
+function FoundInData({ data }) {
+  return (
+    <Panel title="From your data">
+      <div className="space-y-4">
+        {data.stars.map((s) => {
+          const ps = data.planets.filter((p) => p.host === s.object_id)
+          return (
+            <div key={s.object_id}>
+              <p className="text-base font-semibold text-slate-100">{s.object_id}</p>
+              <dl className="mt-2 grid grid-cols-2 gap-x-6 gap-y-1 text-sm sm:grid-cols-4">
+                <Fact label="Star temperature" value={s.teff_k != null ? `${Math.round(s.teff_k)} K` : null} />
+                <Fact label="Star type" value={s.spectral_type} />
+                <Fact
+                  label="Brightness (mag)"
+                  value={s.magnitude != null ? `${Number(s.magnitude.toFixed(2))} ${s.magnitude_band ?? ''}` : null}
+                />
+                <Fact label="Planets" value={String(ps.length)} />
+              </dl>
+              {ps.length > 0 && (
+                <div className="mt-3">
+                  <PlanetTable planets={ps} />
+                </div>
+              )}
+            </div>
+          )
+        })}
+      </div>
+    </Panel>
+  )
+}
+
+function Fact({ label, value }) {
+  return (
+    <div>
+      <dt className="text-xs text-slate-500">{label}</dt>
+      <dd className="text-slate-200">{value || '—'}</dd>
+    </div>
   )
 }
 

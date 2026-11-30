@@ -386,6 +386,7 @@ Status key: ☐ not started · 🔨 in progress · 🧪 built, needs testing · 
   with citation markers stripped; removed sources list, [Data] box, General note, reasoning trace,
   footer legend. Live: answers 4-39 words. 86/86 tests, lint clean.
   NOTE for demos: the chat no longer displays citations; citations are visible on Step 4 and in reports.
+- **2026-11-30**: User asked for planet names/temperature on Step 4. Added `GET /api/knowledge/planets` (all merged planets from uploads) and `data: {stars, planets}` in `/api/knowledge/search` (stars named in the query via `assistant.find_targets` + their planets). Frontend: `components/knowledge/PlanetTable.jsx` (temperature = NASA equilibrium temp, size, year length, AU, starlight, discovered), "All planets in your data (26)" panel and a "From your data" panel above search results; example chip "Kepler-186". Tests +1 → **87/87**, lint/build OK, live checked.
 
 ## 9. Decisions
 

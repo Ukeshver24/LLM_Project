@@ -164,3 +164,21 @@ def test_missing_pdfs_are_reported(kb):
     info = service.build_index(FakeEmbedder())
     assert info["missing"] == ["manual1"]
     assert [d["id"] for d in info["documents"]] == ["paper1"]
+
+
+def test_planets_endpoint_and_search_data(client, upload, monkeypatch):
+    """Step 4 shows planet facts (name, temperature ...) from the uploaded NASA table."""
+    from tests.conftest import SYSTEMS_DIR
+
+    assert client.get("/api/knowledge/planets").json() == {"planets": []}
+    upload("planets.csv", path=SYSTEMS_DIR / "kepler_systems_planets_pscomppars.csv")
+    planets = client.get("/api/knowledge/planets").json()["planets"]
+    assert len(planets) == 26
+    f = next(p for p in planets if p["name"] == "Kepler-186 f")
+    assert f["host"] == "Kepler-186" and f["period_days"] > 100
+
+    from app.routes import knowledge as route
+    data = route.data_for_query("Is Kepler-186f habitable?")
+    assert [s["object_id"] for s in data["stars"]] == ["Kepler-186"]
+    assert {p["name"] for p in data["planets"]} == {f"Kepler-186 {c}" for c in "bcdef"}
+    assert route.data_for_query("What is a black hole?") == {"stars": [], "planets": []}

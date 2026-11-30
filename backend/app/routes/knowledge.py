@@ -3,7 +3,9 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from app.llm.assistant import find_targets
 from app.rag import service
+from app.services import catalogue as catalogue_service
 
 router = APIRouter(prefix="/knowledge", tags=["knowledge"])
 
@@ -38,4 +40,20 @@ def search_knowledge(request: SearchRequest) -> dict:
         results = service.search(request.query, request.top_k)
     except service.KnowledgeError as err:
         _fail(err)
-    return {"query": request.query, "results": results}
+    return {"query": request.query, "results": results, "data": data_for_query(request.query)}
+
+
+def data_for_query(query: str) -> dict:
+    """Stars named in the query and their planets, from the uploaded data."""
+    stars, planets, _, _ = catalogue_service.collect()
+    targets = find_targets(query, stars)
+    names = {s.object_id for s in targets}
+    return {"stars": [s.to_dict() for s in targets],
+            "planets": [p for p in planets if p["host"] in names]}
+
+
+@router.get("/planets")
+def all_planets() -> dict:
+    """Every planet found in the uploaded catalogue files."""
+    _, planets, _, _ = catalogue_service.collect()
+    return {"planets": planets}

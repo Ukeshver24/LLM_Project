@@ -62,7 +62,9 @@ export const getCatalogue = (options) =>
 export const loadDemoData = () => apiRequest('POST', '/demo/load', { timeoutMs: 60000 })
 export const CATALOGUE_CSV_URL = '/api/catalogue.csv'
 
-export const getKnowledgeStatus = (options) => apiRequest('GET', '/knowledge/status', options)
+export const getPlanets = (options) =>
+  apiRequest('GET', '/knowledge/planets', { timeoutMs: 120000, ...options })
+export const getKnowledgeStatus =(options) => apiRequest('GET', '/knowledge/status', options)
 export const buildKnowledgeIndex = () => apiRequest('POST', '/knowledge/index')
 // The first search loads the embedding model, which can take a little while.
 export const searchKnowledge = (query, topK = 5) =>
